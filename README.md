@@ -1,4 +1,4 @@
-<p align="right"><strong>English</strong> | <a href="https://github.com/kwy404/edgegoat/blob/main/i18n/README.pt-BR.md">Português (Brasil)</a></p>
+<p align="right"><strong>English</strong> | <a href="https://github.com/kwy404/edgegoat/blob/main/i18n/README.pt-BR.md">Português (Brasil)</a> | <a href="https://github.com/kwy404/edgegoat/blob/main/i18n/README.es.md">Español</a> | <a href="https://github.com/kwy404/edgegoat/blob/main/i18n/README.ja.md">日本語</a></p>
 
 <p align="center">
   <picture>
@@ -101,6 +101,8 @@ dates({ zone: 'Europe/Berlin', year: 2027 });     // any IANA zone, computed at 
 strings({ tags: ['emoji'], exclude: ['zwj'] });   // tags match any; exclude removes
 ```
 
+Zone names are matched in any letter case (`'europe/berlin'` works), and `year` is a whole number from 100 to 9999. Anything else throws a `RangeError` that says what was wrong.
+
 Browse every case on [the website](https://kwy404.github.io/edgegoat/#catalog) or download [catalog.json](https://kwy404.github.io/edgegoat/catalog.json).
 
 ## API
@@ -138,6 +140,10 @@ Real bugs of this kind, fixed upstream by the author of edgegoat. The library pa
 - [Unicode strings](https://kwy404.github.io/edgegoat/unicode-test-strings.html)
 - [Numbers](https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html)
 
+## Website
+
+[kwy404.github.io/edgegoat](https://kwy404.github.io/edgegoat/) is a high wire show in four languages (English, Português, Español and 日本語): a try it demo that runs your own function on every case in a worker, the full case catalog with a ticket for each case, and the guides. It is built with [Monsoon](https://github.com/kwy404/monsoon), [Voodoo.js](https://github.com/kwy404/Voodoo.js) and [glyphfox](https://github.com/kwy404/glyphfox).
+
 ## Contributing
 
 New cases are welcome when they have broken real code. Every case needs a `why`, and ideally a link to a real bug. See [CONTRIBUTING.md](https://github.com/kwy404/edgegoat/blob/main/CONTRIBUTING.md) and the [changelog](https://github.com/kwy404/edgegoat/blob/main/CHANGELOG.md).
@@ -147,6 +153,7 @@ New cases are welcome when they have broken real code. Every case needs a `why`,
 <!-- more:start -->
 - [Monsoon](https://kwy404.github.io/monsoon/): Utility-first CSS from a CDN with no build step, a whole theme from one seed color.
 - [Voodoo.js](https://kwy404.github.io/Voodoo.js/): The HTML first JavaScript framework: reactive directives and JSX in a plain HTML file.
+- [glyphfox](https://kwy404.github.io/glyphfox/): Variable, morphable open source icons on a 24 grid, for every framework.
 - [breakhound](https://kwy404.github.io/breakhound/): Find bugs in any JavaScript or TypeScript library automatically, no tests required.
 - [vueleap](https://kwy404.github.io/vueleap/): Migrate Vue 2 to Vue 3 with one command, with the exact @vue/compat flags you need.
 - [graphemely](https://kwy404.github.io/graphemely/): Truncate, slice and count strings with emoji safely, by grapheme cluster.
@@ -160,7 +167,7 @@ New cases are welcome when they have broken real code. Every case needs a `why`,
 
 ## Author
 
-Made by [Alexandre Kohler](https://github.com/kwy404) ([LinkedIn](https://www.linkedin.com/in/alexandre-silva-173687256/)). The website is built with [Monsoon](https://kwy404.github.io/monsoon/), and its interactive parts are built with [Voodoo.js](https://kwy404.github.io/Voodoo.js/).
+Made by [Alexandre Kohler](https://github.com/kwy404) ([LinkedIn](https://www.linkedin.com/in/alexandre-silva-173687256/)).
 
 ## License
 
