@@ -72,11 +72,9 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
 .search-btn-label { min-width: 6rem; text-align: start; }
 .kbd-pair { display: inline-flex; gap: .2rem; }
 .theme-btn .ti { display: none; }
-.theme-btn .ti-system,
-.theme-btn[data-voodoo-theme-mode=light] .ti-light,
-.theme-btn[data-voodoo-theme-mode=dark] .ti-dark { display: grid; }
-.theme-btn[data-voodoo-theme-mode=light] .ti-system,
-.theme-btn[data-voodoo-theme-mode=dark] .ti-system { display: none; }
+.theme-btn[data-voodoo-theme=light] .ti-light,
+.theme-btn[data-voodoo-theme=dark] .ti-dark,
+.theme-btn:not([data-voodoo-theme]) .ti-light { display: grid; }
 @media (max-width: 767.98px) {
   .search-btn { width: 2.25rem; padding: 0; justify-content: center; }
   .search-btn-label, .kbd-pair, .ver { display: none; }

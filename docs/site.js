@@ -734,7 +734,7 @@
     var item = t.closest('#palette .command-palette-item');
     if (!item) return;
     if (item.dataset.action === 'theme') {
-      if (window.V && V.theme) V.theme.cycle();
+      if (window.V && V.theme) V.theme.toggle();
       return;
     }
     // On the lab page, generator and tag entries filter in place.

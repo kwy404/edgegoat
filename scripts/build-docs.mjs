@@ -279,7 +279,7 @@ const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9
 const code = (text, lang = 'js', title) =>
   `<pre><code class="language-${lang}"${title ? ` data-title="${esc(title)}"` : ''}>${esc(text.trim())}</code></pre>`;
 
-const themeButton = () => `<button type="button" class="icon-btn theme-btn" v-theme-toggle.cycle aria-label="Color theme: system, light or dark" title="Color theme">
+const themeButton = () => `<button type="button" class="icon-btn theme-btn" v-theme-toggle aria-label="Switch between light and dark theme" title="Light or dark theme">
       <span class="ti ti-system">${icon('ui-system')}</span><span class="ti ti-light">${icon('ui-sun')}</span><span class="ti ti-dark">${icon('ui-moon')}</span>
     </button>`;
 
