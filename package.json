@@ -1,6 +1,6 @@
 {
   "name": "edgegoat",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Curated edge case inputs for JavaScript tests, each with the reason it breaks code.",
   "keywords": [
     "edge cases",
@@ -61,13 +61,21 @@
     "prepublishOnly": "npm run build && npm test",
     "docs": "npm run build && node scripts/build-assets.mjs && node scripts/season-art.mjs && node scripts/build-docs.mjs",
     "docs:highlight": "node scripts/highlight-docs.mjs",
-    "docs:seasons": "node scripts/season-art.mjs"
+    "docs:seasons": "node scripts/season-art.mjs",
+    "docs:fonts": "node scripts/fonts.mjs",
+    "docs:social": "node scripts/social.mjs && bash scripts/render-images.sh",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/victor-mono": "^5.3.0",
+    "@fontsource/kaisei-decol": "^5.3.1",
+    "@fontsource/ultra": "^5.3.0",
     "@types/node": "^20.19.43",
     "esbuild": "^0.27.7",
     "eslint": "^9.39.5",
+    "glyphfox": "^1.4.1",
     "shiki": "^4.5.0",
     "tsup": "^8.5.1",
     "typescript": "~5.9",

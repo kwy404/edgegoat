@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-04
+
+### Fixed
+
+- `dates({ year })` checks the year. A string such as `'2027'` used to hang forever while
+  scanning for DST instants, `NaN` failed with an unrelated error, a fractional year was
+  accepted and years 0 to 99 turned into 1900 to 1999. The year must now be a whole number
+  from 100 to 9999, and anything else throws a `RangeError` that names the value.
+- Time zone names are matched in any letter case. `withTimeZone('asia/kathmandu', fn)` used
+  to run `fn` in a zone Node.js did not recognize (so in UTC), and `dates({ zone })` gave the
+  cases a lower case zone. Both now use the canonical name, such as `Asia/Kathmandu`; an
+  unknown zone still throws a `RangeError`.
+
+### Changed
+
+- The website is redesigned as a high wire show (Ledge on the wire, your tests as the
+  safety net) and is now available in English, Portuguese, Spanish and Japanese, with a
+  language menu, hreflang links and one `catalog.json` per language with the reasons
+  translated. Fonts are self hosted, icons come from glyphfox, and every control (type
+  picker, time zone box, year stepper, tabs, menus) is a custom accessible component.
+- In the try it demo, cases that throw drop into the net and the result messages are
+  translated. The case inspector prints a ticket with the value as code points.
+- The README is available in Spanish and Japanese, and all four READMEs link each other.
+- CI uses actions/checkout and actions/setup-node v7, tests on Node.js 24 as well, and
+  fails when a translation of the site or the README is missing a string
+  (`npm run check:i18n`).
+
 ## [1.1.0] - 2026-10-17
 
 ### Added
@@ -65,6 +92,7 @@ No changes to the library API or to the cases.
 - Helpers: `withTimeZone()`, `withFrozenTime()`, `check()` and `assertNoThrow()`.
 - ESM and CommonJS builds with type declarations, zero runtime dependencies.
 
+[1.1.1]: https://github.com/kwy404/edgegoat/releases/tag/v1.1.1
 [1.1.0]: https://github.com/kwy404/edgegoat/releases/tag/v1.1.0
 [1.0.0]: https://github.com/kwy404/edgegoat/releases/tag/v1.0.0
 [0.1.1]: https://github.com/kwy404/edgegoat/releases/tag/v0.1.1
