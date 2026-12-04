@@ -1,5 +1,5 @@
 /* Seasonal decorations, loaded by seasons.js only while a season is active:
-   the "<Season> mode" chip with its off switch, Ledge in costume, the hero
+   the "<Season> mode" chip with Ledge in costume and its off switch, the hero
    accent and one light particle canvas. Decorations are aria-hidden; the
    particles are skipped with prefers-reduced-motion and pause while the tab
    is hidden. Written by hand. */
@@ -14,17 +14,12 @@
   else init();
   function init() {
   var base = (me ? me.replace(/season-fx\.js(\?.*)?$/, '') : './') + 'assets/seasons/' + id + '/';
-  var br = /^pt-br$/i.test(S.lang || '');
-  var NAMES = {
-    newyear: 'New Year',
-    carnival: 'Carnival',
-    easter: 'Easter',
-    valentine: br && new Date().getMonth() === 5 ? 'Dia dos Namorados' : "Valentine's",
-    junina: br ? 'Festa Junina' : 'Midsummer',
-    halloween: 'Halloween',
-    christmas: 'Christmas',
-  };
-  var name = NAMES[id];
+  // Strings in the page language, from the JSON block the build writes.
+  var T = { mode: '{name} mode', theme: '{name} theme', off: 'Turn off', offLabel: 'Turn off {name} mode', names: {} };
+  try { T = JSON.parse(d.getElementById('eg-i18n').textContent).season || T; } catch (e) { /* 404 page: English */ }
+  var br = /^pt/i.test(root.lang || '');
+  var name = (br && id === 'valentine' && new Date().getMonth() === 5 ? 'Dia dos Namorados' : T.names[id]) || id;
+  function fmt(s) { return s.replace('{name}', name); }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
   var cleanups = [];
@@ -38,42 +33,28 @@
       '<img class="on-dark' + (cls ? ' ' + cls : '') + '" src="' + base + file + '-dark.svg" alt="">';
   }
 
-  // Ledge in costume: every mascot image follows the theme.
-  var goats = [].slice.call(d.querySelectorAll('img.mascot'));
-  goats.forEach(function (img) { img.setAttribute('data-plain-src', img.getAttribute('src')); });
-  function dressGoats() {
-    var file = base + (isDark() ? 'mascot-dark.svg' : 'mascot.svg');
-    goats.forEach(function (img) { img.src = file; });
-  }
-  dressGoats();
-  var mo = new MutationObserver(dressGoats);
-  mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  darkMq.addEventListener('change', dressGoats);
-  cleanups.push(function () {
-    mo.disconnect();
-    darkMq.removeEventListener('change', dressGoats);
-    goats.forEach(function (img) { img.src = img.getAttribute('data-plain-src'); });
-  });
-
-  // The hero accent on the home page.
-  var hero = d.querySelector('.hero');
+  // The hero accent on the home page, at the corner of the big top poster.
+  var hero = d.querySelector('.eg-hero-art');
   if (hero) {
     var art = d.createElement('div');
     art.className = 'season-hero season-art';
     art.setAttribute('aria-hidden', 'true');
     art.innerHTML = pair('hero');
-    hero.insertBefore(art, hero.firstChild);
+    hero.appendChild(art);
     cleanups.push(function () { art.remove(); });
   }
 
-  // The chip, with the off switch. The choice is kept per season.
+  // The chip with Ledge in costume and the off switch. The choice is kept
+  // per season.
   var chip = d.createElement('div');
   chip.className = 'season-chip season-art';
   chip.setAttribute('role', 'region');
-  chip.setAttribute('aria-label', name + ' theme');
-  chip.innerHTML = '<span aria-hidden="true">' + pair('icon-1') + '</span><span>' + name + ' mode</span>' +
-    '<button type="button" aria-label="Turn off ' + name + ' mode">Turn off</button>';
-  chip.querySelector('button').addEventListener('click', function () {
+  chip.setAttribute('aria-label', fmt(T.theme));
+  chip.innerHTML = '<span aria-hidden="true">' + pair('mascot') + '</span><span>' + fmt(T.mode) + '</span>' +
+    '<button type="button">' + T.off + '</button>';
+  var off = chip.querySelector('button');
+  off.setAttribute('aria-label', fmt(T.offLabel));
+  off.addEventListener('click', function () {
     try { localStorage.setItem('edgegoat:season-off:' + id, '1'); } catch (e) { /* storage blocked */ }
     root.removeAttribute('data-season');
     chip.remove();

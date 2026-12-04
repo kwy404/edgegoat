@@ -7,7 +7,7 @@
 // and replaced by an editor style block. Running this again first turns every
 // highlighted block back into its source form, so the output is idempotent.
 // Usage: npm run docs:highlight   (also runs at the end of npm run docs)
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHighlighter } from 'shiki';
@@ -27,8 +27,26 @@ function defaultTitle(lang, code) {
   return lang;
 }
 const THEMES = { light: 'light-plus', dark: 'dark-plus' };
-// Icons from the sprite that scripts/site-art.mjs puts on every page.
-const COPY_ICONS = ['copy', 'check'].map((n) => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ui-${n}"></use></svg>`).join('');
+// Icons from the sprite that site/art.mjs puts on every page.
+const COPY_ICONS = ['copy', 'check'].map((n) => `<svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-${n}"></use></svg>`).join('');
+
+// Button and label text in the language of the page (site/i18n/<lang>.json).
+const LABELS = {};
+function labels(html) {
+  const lang = (/<html lang="([a-z]{2})/.exec(html) || [])[1] || 'en';
+  if (!LABELS[lang]) {
+    const file = join(root, 'site/i18n', `${lang}.json`);
+    const common = JSON.parse(readFileSync(file, 'utf8')).common;
+    LABELS[lang] = {
+      copy: common.copy,
+      copied: common.copied,
+      copyCode: (title) => common.copyCode.replace('{title}', title),
+      codeOf: (title) => common.codeOf.replace('{title}', title),
+      terminal: common.terminal,
+    };
+  }
+  return LABELS[lang];
+}
 
 const SOURCE = /<pre><code class="language-([\w-]+)"(?: data-title="([^"]*)")?>([\s\S]*?)<\/code><\/pre>/g;
 const RENDERED = /<div class="ed" data-lang="([\w-]+)"(?: data-title="([^"]*)")?>[\s\S]*?<code>([\s\S]*?)<\/code><\/pre><\/div><!--\/ed-->/g;
@@ -67,6 +85,7 @@ async function getHighlighter(langs) {
 
 /** Highlights every source block of one HTML document. */
 export async function highlightHtml(html) {
+  const L = labels(html);
   const source = unhighlight(html);
   const blocks = [...source.matchAll(SOURCE)];
   if (!blocks.length) return source;
@@ -77,25 +96,38 @@ export async function highlightHtml(html) {
     const id = `code-${n}`;
     const code = decode(inner);
     const lines = code.split('\n').length;
-    const label = title ? decode(title) : defaultTitle(lang, code);
+    const raw = title ? decode(title) : defaultTitle(lang, code);
+    const label = raw === 'Terminal' ? L.terminal : raw;
     const pre = hl
       .codeToHtml(code, { lang, themes: THEMES, defaultColor: false })
-      .replace('<pre class="shiki', `<pre id="${id}" v-pre aria-label="${escAttr(label)} code" class="shiki${lines >= 3 ? ' numbered' : ''}`);
+      .replace('<pre class="shiki', `<pre id="${id}" v-pre aria-label="${escAttr(L.codeOf(label))}" class="shiki${lines >= 3 ? ' numbered' : ''}`);
     const t = title === undefined ? '' : ` data-title="${title}"`;
     return (
       `<div class="ed" data-lang="${lang}"${t}>` +
       `<div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span>` +
       `<span class="ed-tab"><span class="ed-file" data-lang="${lang}" aria-hidden="true">${ICONS[lang] ?? ''}</span><span class="ed-title">${escText(label)}</span></span>` +
-      `<button type="button" class="copy-btn ed-copy" v-cloak v-copy-from="#${id}" v-copy-label="Copied" aria-label="Copy ${escAttr(label)} code">${COPY_ICONS}<span>Copy</span></button></div>` +
+      `<button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#${id}" v-copy-label="${escAttr(L.copied)}" aria-label="${escAttr(L.copyCode(label))}">${COPY_ICONS}<span>${escText(L.copy)}</span></button></div>` +
       `${pre}</div><!--/ed-->`
     );
   });
 }
 
-/** Highlights every docs/*.html file in place. Returns the files that changed. */
+/** Every .html file under docs/, language folders included. */
+function htmlFiles(dir, prefix = '') {
+  const out = [];
+  for (const name of readdirSync(dir).sort()) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== 'assets' && name !== 'fonts') out.push(...htmlFiles(path, `${prefix}${name}/`));
+    } else if (name.endsWith('.html')) out.push(prefix + name);
+  }
+  return out;
+}
+
+/** Highlights every docs/**.html file in place. Returns the files that changed. */
 export async function highlightDocs() {
   const changed = [];
-  for (const file of readdirSync(docs).filter((f) => f.endsWith('.html')).sort()) {
+  for (const file of htmlFiles(docs)) {
     const path = join(docs, file);
     const before = readFileSync(path, 'utf8');
     const after = await highlightHtml(before);

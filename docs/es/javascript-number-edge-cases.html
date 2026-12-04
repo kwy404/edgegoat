@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+<head><script>/*cs-force*/(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)'),L={'colmeia-clara':1,papel:1};function t(){var s=r.getAttribute('data-site-theme');if(s)return L[s]?'light':'dark';var a=r.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return q.matches?'light':'dark'}function p(){var c='only '+t(),m=document.querySelectorAll('meta[name=color-scheme]'),i;if(r.style.colorScheme!==c)r.style.colorScheme=c;if(!m.length&&document.head){var n=document.createElement('meta');n.name='color-scheme';document.head.appendChild(n);m=[n]}for(i=0;i<m.length;i++)if(m[i].content!==c)m[i].content=c}var z=document.createElement('style');z.textContent=':root[data-theme=light],:root.light{color-scheme:only light!important}:root[data-theme=dark],:root.dark{color-scheme:only dark!important}:root[data-site-theme=colmeia-clara],:root[data-site-theme=papel]{color-scheme:only light!important}';(document.head||r).appendChild(z);p();new MutationObserver(p).observe(r,{attributes:true,attributeFilter:['data-theme','data-site-theme','style']});if(q.addEventListener)q.addEventListener('change',p);document.addEventListener('DOMContentLoaded',p)})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('voodoo:theme');if(t&&t.charAt(0)==='"')t=JSON.parse(t);var r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme='only '+t}}catch(e){}})();</script>
+
+<script src="../seasons.js"></script>
+<title>Casos límite de números en JavaScript | edgegoat</title>
+<meta name="description" content="Dos ceros, un valor distinto de sí mismo y enteros que dejan de ser exactos: cómo los números rompen el formato y el parseo.">
+<link rel="canonical" href="https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html">
+<link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html">
+<link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/javascript-number-edge-cases.html">
+<link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html">
+<link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/javascript-number-edge-cases.html">
+<link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html">
+<meta name="author" content="Alexandre Kohler">
+<meta name="theme-color" content="#c8264b">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="edgegoat">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Casos límite de números en JavaScript | edgegoat">
+<meta property="og:description" content="Dos ceros, un valor distinto de sí mismo y enteros que dejan de ser exactos: cómo los números rompen el formato y el parseo.">
+<meta property="og:url" content="https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html">
+<meta property="og:image" content="https://kwy404.github.io/edgegoat/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ledge, la cabra, en equilibrio sobre un alambre bajo una carpa de rayas, con una pértiga cargada de -0 y NaN, sobre una red de seguridad que ya ha atrapado algunos casos límite">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Casos límite de números en JavaScript | edgegoat">
+<meta name="twitter:description" content="Dos ceros, un valor distinto de sí mismo y enteros que dejan de ser exactos: cómo los números rompen el formato y el parseo.">
+<meta name="twitter:image" content="https://kwy404.github.io/edgegoat/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="../fonts/ultra-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" defer></script>
+<script src="../site.js" defer></script>
+<script type="application/json" id="eg-i18n">{"common":{"skip":"Saltar al contenido","home":"inicio de edgegoat","github":"edgegoat en GitHub","theme":"Cambiar entre tema claro y oscuro","themeTitle":"Tema claro u oscuro","copy":"Copiar","copied":"Copiado","cases":"{n} casos","case":"1 caso","menu":"Menú","close":"Cerrar","changelog":"Changelog","copyCode":"Copiar el código de {title}","codeOf":"Código de {title}","terminal":"Terminal"},"try":{"act":"Acto I","title":"Pruébalo con tu propio código","step1":"Elige un tipo de dato","typeGroup":"Tipo de dato","paste":"o pega un valor de tu código","pastePlaceholder":"ana@example.com, 42, 2026-03-08, C:\\Users","detected":"Parece {kind}, así que aquí tienes los casos de {gen}().","noKind":"edgegoat todavía no tiene casos para ese tipo de valor.","zone":"Zona horaria","zonePlaceholder":"Por defecto: 7 zonas traicioneras","zoneList":"Zonas horarias sugeridas","year":"Año","yearPlaceholder":"2026","yearUp":"Año siguiente","yearDown":"Año anterior","step2":"Mira los casos límite","tagGroup":"Filtrar por tag","step3":"Ejecútalos con tu función","optional":"opcional","srcLabel":"Tu función, escrita como arrow function de JavaScript","run":"Ejecutar en todos los casos","running":"Ejecutando","reset":"Restablecer","note":"Se ejecuta en tu navegador, en un worker. No se envía nada a ninguna parte.","threw":"Cayó","odd":"Se tambaleó","ok":"Lo logró","yourFunction":"Tu función","showAll":"Mostrar los {n}","showFewer":"Mostrar menos","allPassed":"Los {n} casos cruzaron sin lanzar ningún error.","threwN":"{n} cayeron a la red (lanzaron error)","oddN":"{n} se tambalearon (devolvieron algo sospechoso)","outOf":"{parts}, de {n} casos. Aparecen primero.","and":" y ","noMatch":"Ningún caso coincide con estas opciones. Quita un tag o prueba otra zona.","timeout":"Tu función se ejecutó durante más de {s} segundos y se detuvo. ¿Hay un bucle infinito?","parse":"Tu código no se puede analizar: {msg}","notFn":"Escribe una función, por ejemplo (value) => value.trim()","noStart":"La demo no pudo iniciarse en este navegador.","oddNaN":"devolvió NaN","oddInvalid":"devolvió una Invalid Date","oddUndefined":"devolvió undefined","oddSurrogate":"devolvió medio emoji (un surrogate suelto)","oddText":"el texto contiene {word}","net":"La red de seguridad","netEmpty":"Todavía no hay nada en la red. Ejecuta tu función para ver qué casos caen.","netCaught":"Atrapados en la red","copyTest":"Copiar este test","testComment":"Sustituye por la función que quieres probar.","kinds":{"dates":"una fecha","timeZones":"una zona horaria IANA","strings":"un texto","numbers":"un número","numericStrings":"un número escrito como texto","bigints":"un BigInt","urls":"una URL","emails":"una dirección de correo","paths":"una ruta de archivo","json":"un texto JSON","arrays":"un array"},"types":{"strings":"Texto","numbers":"Números","dates":"Fechas","emails":"Correos","urls":"URLs","paths":"Rutas","json":"JSON","arrays":"Arrays","timeZones":"Zonas horarias","numericStrings":"Texto numérico","bigints":"BigInts"}},"lab":{"act":"Acto II","eyebrow":"El programa impreso","h2":"Todos los casos del cartel","intro":"Los {total} casos límite, generados por la propia librería. Filtra por acto y tag, busca y abre un caso para imprimir su entrada: el valor como code points, por qué rompe el código y un test listo para pegar.","rail":"Filtrar por generador y tag","acts":"Actos","all":"Todos los casos","tags":"Tags","tagGroup":"Filtrar por tag, cualquiera de","fewer":"Menos","allTags":"Todos los tags","searchPlaceholder":"Busca entre {total} casos: dst, surrogate, -0","searchLabel":"Buscar casos","removeGen":"Quitar el filtro del generador {gen}","removeTag":"Quitar el filtro del tag {tag}","clear":"Borrar","statusAll":"{n} casos","statusSome":"{n} de {total} casos","statusNone":"Sin resultados","caption":"Los {total} casos límite. Selecciona una fila para inspeccionarla.","colNo":"N.º","colCase":"Caso","colValue":"Valor","colTags":"Tags","emptyTitle":"Nadie en el alambre","emptyText":"Nada coincide con la búsqueda y los filtros actuales.","emptyClear":"Quitar los filtros","footInfo":"Generado con edgegoat {version}. Los emoji y los caracteres invisibles se muestran como escapes.","keyMove":"mover","keySearch":"buscar","inspector":"Inspector de casos","ticket":"Entrada individual","caseNo":"Caso n.º {no}","closeInspector":"Cerrar el inspector","value":"Valor","copyValue":"Copiar el valor con escapes","points":"Code points","morePoints":"y {n} code points más","why":"Por qué rompe el código","zone":"Zona horaria","ref":"Lee el bug o la especificación real","snippet":"Fragmento de test","tabCase":"Este caso","tabFilter":"Filtro actual","copyCase":"Copiar el test de este caso","copyFilter":"Copiar el test del filtro actual","pickTitle":"Elige un caso","pickText":"Selecciona cualquier fila para ver su valor como code points con escapes, por qué rompe el código y un test.each que puedes pegar.","unit":"{n} unidad","units":"{n} unidades","point":"{n} code point","pointsN":"{n} code points","grapheme":"{n} grafema","graphemes":"{n} grafemas","codeUnits":"{n} code units, mostrados recortados","noneMatch":"Ningún caso coincide con el filtro actual.","nCases":"{n} casos","nMatching":"{n} casos que coinciden con \"{q}\""},"season":{"mode":"Modo {name}","theme":"Tema {name}","off":"Desactivar","offLabel":"Desactivar el modo {name}","names":{"newyear":"Año Nuevo","carnival":"Carnaval","easter":"Pascua","valentine":"San Valentín","junina":"San Juan","halloween":"Halloween","christmas":"Navidad"}},"search":{"empty":"Ningún número con ese nombre. Prueba con otra palabra."}}</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Números",
+      "description": "Dos ceros, un valor distinto de sí mismo y enteros que dejan de ser exactos: cómo los números rompen el formato y el parseo.",
+      "url": "https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html",
+      "image": "https://kwy404.github.io/edgegoat/og.png",
+      "datePublished": "2026-10-12",
+      "dateModified": "2026-12-04",
+      "inLanguage": "es",
+      "proficiencyLevel": "Intermediate",
+      "author": {
+        "@type": "Person",
+        "name": "Alexandre Kohler",
+        "url": "https://github.com/kwy404",
+        "sameAs": [
+          "https://github.com/kwy404",
+          "https://www.linkedin.com/in/alexandre-silva-173687256/"
+        ]
+      },
+      "about": [
+        "números en JavaScript",
+        "IEEE 754",
+        "NaN",
+        "cero negativo",
+        "precisión de punto flotante"
+      ],
+      "timeRequired": "PT2M",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "edgegoat",
+        "url": "https://kwy404.github.io/edgegoat/es/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "edgegoat",
+          "item": "https://kwy404.github.io/edgegoat/es/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Números",
+          "item": "https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Números",
+          "item": "https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Por qué 0.1 + 0.2 no es 0.3 en JavaScript?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ni 0.1 ni 0.2 tienen una representación binaria exacta, así que su suma es 0.30000000000000004. Compara con una tolerancia o guarda el dinero en céntimos enteros."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuál es el mayor entero seguro en JavaScript?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Number.MAX_SAFE_INTEGER, 2^53 - 1 (9007199254740991). Por encima, los enteros consecutivos ya no se pueden representar todos, así que 2 ** 53 + 1 === 2 ** 53. Usa BigInt o cadenas para IDs de 64 bits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo compruebo si un valor es NaN?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usa Number.isNaN(x). El isNaN global convierte antes su argumento, así que isNaN(\"abc\") es true, y x === NaN es siempre false."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Por qué 1e21 se imprime en notación exponencial?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Number.prototype.toString pasa a notación exponencial para magnitudes desde 1e21 y por debajo de 1e-6, así que String(1e21) es \"1e+21\" y las comprobaciones que esperan solo dígitos fallan."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="antialiased eg-body">
+<svg class="eg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-all" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M14 8.5h.01"/><path d="M14 12h.01"/><path d="M14 15.5h.01"/></g></symbol>
+<symbol id="i-dates" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M5 4h14a2 2 0 0 1 2 2v4H3V6a2 2 0 0 1 2-2Z" fill="currentColor" stroke="none" opacity="0.3"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M7 15a1 1 0 1 0 2 0a1 1 0 1 0-2 0Zm1 0h.01"/><path d="M12 15h4"/></g></symbol>
+<symbol id="i-timeZones" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></g></symbol>
+<symbol id="i-strings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4h14v3"/><path d="M12 4v16"/><path d="M9 20h6"/></g></symbol>
+<symbol id="i-numbers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3L8 21"/><path d="M16 3l-2 18"/></g></symbol>
+<symbol id="i-numericStrings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H5.5A1.5 1.5 0 0 1 4 9.5v-3A1.5 1.5 0 0 1 5.5 5h3A1.5 1.5 0 0 1 10 6.5V12c0 3.5-1.7 5.7-5 7"/><path d="M20 11h-4.5A1.5 1.5 0 0 1 14 9.5v-3A1.5 1.5 0 0 1 15.5 5h3A1.5 1.5 0 0 1 20 6.5V12c0 3.5-1.7 5.7-5 7"/></g></symbol>
+<symbol id="i-bigints" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4Z"/></g></symbol>
+<symbol id="i-urls" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 10.23L4.58 13.06A4.5 4.5 0 0 0 10.94 19.42L13.77 16.6"/><path d="M10.23 7.4L13.06 4.58A4.5 4.5 0 0 1 19.42 10.94L16.6 13.77"/><path d="M9.17 14.83L14.83 9.17"/></g></symbol>
+<symbol id="i-emails" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M15.5 8.5V13a2.75 2.75 0 0 0 5.5 0V12a9 9 0 1 0-3.46 7.09"/></g></symbol>
+<symbol id="i-paths" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><path d="M2 11h20"/></g></symbol>
+<symbol id="i-json" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-1"/></g></symbol>
+<symbol id="i-arrays" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5v18h3"/><path d="M16 3h3v18h-3"/></g></symbol>
+<symbol id="i-ui-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4"/><path d="M7.62 10.09A3.5 3.5 0 0 1 10.09 7.62"/></g></symbol>
+<symbol id="i-ui-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle class="gf-secondary" cx="12" cy="12" r="4" fill="currentColor" stroke="none" opacity="0.3"/><circle cx="12" cy="12" r="4"/><path d="M12 4.5L12 2"/><path d="M19.5 12L22 12"/><path d="M12 19.5L12 22"/><path d="M4.5 12L2 12"/><path d="M17.66 6.34L18.72 5.28"/><path d="M17.66 17.66L18.72 18.72"/><path d="M6.34 17.66L5.28 18.72"/><path d="M6.34 6.34L5.28 5.28"/></g></symbol>
+<symbol id="i-ui-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M11.44 3.5A9 9 0 1 0 20.46 13.34A7 7 0 0 1 11.44 3.5Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M11.44 3.5A9 9 0 1 0 20.46 13.34A7 7 0 0 1 11.44 3.5Z"/><path d="M17 4.5Q17.3 6.7 19.5 7Q17.3 7.3 17 9.5Q16.7 7.3 14.5 7Q16.7 6.7 17 4.5Z"/></g></symbol>
+<symbol id="i-ui-system" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></g></symbol>
+<symbol id="i-ui-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></g></symbol>
+<symbol id="i-ui-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></g></symbol>
+<symbol id="i-ui-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></g></symbol>
+<symbol id="i-ui-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M6.56 5.59L13.1 5.31A1.5 1.5 0 0 1 14.23 5.75L20.49 12A2 2 0 0 1 20.49 14.83L14.83 20.49A2 2 0 0 1 12 20.49L5.75 14.23A1.5 1.5 0 0 1 5.31 13.1L5.59 6.56A1 1 0 0 1 6.56 5.59Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M6.56 5.59L13.1 5.31A1.5 1.5 0 0 1 14.23 5.75L20.49 12A2 2 0 0 1 20.49 14.83L14.83 20.49A2 2 0 0 1 12 20.49L5.75 14.23A1.5 1.5 0 0 1 5.31 13.1L5.59 6.56A1 1 0 0 1 6.56 5.59Z"/><path d="M8.53 9.53a1 1 0 1 0 2 0a1 1 0 1 0-2 0Zm1 0h.01"/></g></symbol>
+<symbol id="i-ui-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-2-5-3-9-3v14c4 0 7 1 9 3 2-2 5-3 9-3V4c-4 0-7 1-9 3Z"/><path d="M12 7v14"/><path d="M6.25 9.5c.9 0 1.7 .1 2.5 .4"/><path d="M17.75 9.5c-.9 0-1.7 .1-2.5 .4"/><path d="M6.25 13.5c.9 0 1.7 .1 2.5 .4"/><path d="M17.75 13.5c-.9 0-1.7 .1-2.5 .4"/></g></symbol>
+<symbol id="i-ui-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></g></symbol>
+<symbol id="i-ui-bug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="13" rx="4"/><path d="M9 8.5V8a3 3 0 0 1 6 0v.5"/><path d="M8 12l-4-2"/><path d="M8 15.5H4"/><path d="M8 19l-4 2"/><path d="M16 12l4-2"/><path d="M16 15.5h4"/><path d="M16 19l4 2"/></g></symbol>
+<symbol id="i-ui-terminal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3"/><path d="M12 15h6"/></g></symbol>
+<symbol id="i-ui-json" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-1"/></g></symbol>
+<symbol id="i-ui-steps" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l1.5-1v4"/><path d="M4 11a1.5 1.5 0 0 1 3 0c0 1.2-3 1.8-3 3h3"/><path d="M4 17h2.5a1 1 0 0 1 0 2h-1h1a1 1 0 0 1 0 2H4"/><path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/></g></symbol>
+<symbol id="i-ui-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></g></symbol>
+<symbol id="i-ui-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></g></symbol>
+<symbol id="i-ui-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></g></symbol>
+<symbol id="i-ui-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></g></symbol>
+<symbol id="i-ui-minus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g></symbol>
+<symbol id="i-ui-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M13.46 4.08L15.14 7.84A.7 .7 0 0 0 15.7 8.25L19.8 8.68A1.6 1.6 0 0 1 20.7 11.46L17.64 14.22A.7 .7 0 0 0 17.43 14.88L18.28 18.91A1.6 1.6 0 0 1 15.91 20.62L12.35 18.57A.7 .7 0 0 0 11.65 18.57L8.09 20.62A1.6 1.6 0 0 1 5.72 18.91L6.57 14.88A.7 .7 0 0 0 6.36 14.22L3.3 11.46A1.6 1.6 0 0 1 4.2 8.68L8.3 8.25A.7 .7 0 0 0 8.86 7.84L10.54 4.08A1.6 1.6 0 0 1 13.46 4.08Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M13.46 4.08L15.14 7.84A.7 .7 0 0 0 15.7 8.25L19.8 8.68A1.6 1.6 0 0 1 20.7 11.46L17.64 14.22A.7 .7 0 0 0 17.43 14.88L18.28 18.91A1.6 1.6 0 0 1 15.91 20.62L12.35 18.57A.7 .7 0 0 0 11.65 18.57L8.09 20.62A1.6 1.6 0 0 1 5.72 18.91L6.57 14.88A.7 .7 0 0 0 6.36 14.22L3.3 11.46A1.6 1.6 0 0 1 4.2 8.68L8.3 8.25A.7 .7 0 0 0 8.86 7.84L10.54 4.08A1.6 1.6 0 0 1 13.46 4.08Z"/></g></symbol>
+<symbol id="i-ui-net" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20V5h20v15"/><path d="M2 10h20"/><path d="M2 15h20"/><path d="M7 5v15"/><path d="M12 5v15"/><path d="M17 5v15"/></g></symbol>
+<symbol id="i-ui-hat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v13"/><path d="M3 17h18"/><path d="M7 13h10"/></g></symbol>
+<symbol id="i-ui-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l12-8Z"/></g></symbol>
+<symbol id="i-ui-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M13.91 4.2L21.7 17.7A2.2 2.2 0 0 1 19.8 21L4.2 21A2.2 2.2 0 0 1 2.3 17.7L10.09 4.2A2.2 2.2 0 0 1 13.91 4.2Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M13.91 4.2L21.7 17.7A2.2 2.2 0 0 1 19.8 21L4.2 21A2.2 2.2 0 0 1 2.3 17.7L10.09 4.2A2.2 2.2 0 0 1 13.91 4.2Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></g></symbol>
+<symbol id="i-ui-time" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></symbol>
+<symbol id="i-ui-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></g></symbol>
+<symbol id="i-ui-package" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M12 2l9 5-9 5-9-5Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M12 2l9 5v10l-9 5-9-5V7Z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/><path d="M7.5 4.5l9 5"/></g></symbol>
+<symbol id="i-brand-github" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 21.5v-3c0-1.2 .3-2 .9-2.6A6.3 6.3 0 0 1 5 10a5.9 5.9 0 0 1 1.3-3.6V2.6l3.2 1.9a10.5 10.5 0 0 1 5 0l3.2-1.9v3.8A5.9 5.9 0 0 1 19 10a6.3 6.3 0 0 1-5.4 5.9c.6 .6 .9 1.4 .9 2.6v3"/><path d="M9.5 19.4c-2.7 .7-4.2-.3-5.2-1.6-.6-.8-1.2-1.2-2-1.3"/></g></symbol>
+<symbol id="i-brand-linkedin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect class="gf-secondary" x="2" y="2" width="20" height="20" rx="3" fill="currentColor" stroke="none" opacity="0.3"/><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 7h.01M7 10.5V17"/><path d="M11.5 10.5V17m0-3.75a2.75 2.75 0 0 1 5.5 0V17"/></g></symbol>
+</defs></svg>
+<a href="#main" class="eg-skip">Saltar al contenido</a>
+<header class="eg-top">
+  <div class="eg-top-in">
+    <a href="./" class="eg-brand" aria-label="inicio de edgegoat"><svg class="eg-seal" viewBox="0 0 100 100" width="38" height="38" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="sl38-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-fur-hi)"/><stop offset="1" stop-color="var(--c-fur-lo)"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="48" class="eg-seal-disc"/>
+  <circle cx="50" cy="50" r="36" class="eg-seal-in"/>
+  <circle cx="93" cy="50" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="87.23909236273087" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="87.23909236273086" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="50" cy="93" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.50000000000001" cy="87.23909236273087" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="12.760907637269135" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="7" cy="50.00000000000001" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="12.760907637269128" cy="28.50000000000001" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.499999999999982" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="49.99999999999999" cy="7" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="87.23909236273084" cy="28.499999999999982" r="4.2" class="eg-seal-bulb" style="--b:3"/>
+  <g transform="translate(-11 134) scale(.8)">
+    <path class="eg-goat-neck" d="M38 -82c6-16 16-26 28-30l14 20c-8 6-14 16-18 30z" fill="url(#sl38-fur)"/>
+    <path class="eg-goat-head" d="M62 -116c10-6 24-4 32 4l20 22c4 6 0 12-8 12h-18c-12 0-22-6-28-16-6-10-6-18 2-22z" fill="url(#sl38-fur)"/>
+    <path class="eg-goat-beard" d="M90 -78c0 10-4 20-10 24 0-8 0-16 2-24z"/>
+    <path class="eg-goat-ear" d="M66 -104c-12 0-20 4-24 10 10 2 18 0 26-4z"/>
+    <path class="eg-goat-horn eg-goat-horn-near" d="M78 -116c0-18-14-30-32-30 14 6 22 16 24 32z"/>
+    <circle class="eg-goat-eye" cx="84" cy="-102" r="3.6"/>
+    <path class="eg-goat-fez" d="M70 -126l-4-18c8-4 18-4 26 0l-4 18c-6 2-12 2-18 0z"/>
+  </g>
+</svg><span class="eg-word">edge<b>goat</b></span></a>
+    <a href="https://github.com/kwy404/edgegoat/blob/main/CHANGELOG.md" class="eg-ver" title="Changelog">v1.1.1</a>
+    <nav class="eg-nav" aria-label="Principal"><a href="#try" class="eg-navlink">Pruébalo</a><a href="#catalog" class="eg-navlink">Catálogo</a><a href="test-timezones-javascript.html" class="eg-navlink" aria-current="page">Guías</a><a href="#quick-start" class="eg-navlink">Inicio rápido</a></nav>
+    <div class="eg-top-end">
+      <button type="button" class="eg-searchbtn" data-open-palette aria-haspopup="dialog" aria-controls="palette"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-search"></use></svg><span class="eg-searchbtn-label">Buscar</span><span class="eg-kbd" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+      <div class="eg-lang" v-component="eg-menu">
+    <button type="button" class="eg-iconbtn eg-lang-btn" aria-haspopup="true" :aria-expanded="open ? 'true' : 'false'" aria-expanded="false" aria-controls="eg-lang-list" aria-label="Idioma: Español" @click="toggle()" @keydown="btnKeys($event)"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-lang"></use></svg><span class="eg-lang-code">ES</span><svg class="eg-ic eg-ic-xs" aria-hidden="true" focusable="false"><use href="#i-ui-down"></use></svg></button>
+    <ul id="eg-lang-list" class="eg-menu" role="menu" aria-label="Idioma" v-cloak v-show="open" @keydown="listKeys($event)"><li role="none"><a role="menuitem" href="../javascript-number-edge-cases.html" hreflang="en" lang="en" data-lang="en"><span class="eg-ic-xs" aria-hidden="true"></span>English</a></li><li role="none"><a role="menuitem" href="../pt/javascript-number-edge-cases.html" hreflang="pt-BR" lang="pt-BR" data-lang="pt"><span class="eg-ic-xs" aria-hidden="true"></span>Português</a></li><li role="none"><a role="menuitem" href="../es/javascript-number-edge-cases.html" hreflang="es" lang="es" data-lang="es" aria-current="true"><svg class="eg-ic eg-ic-xs" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg>Español</a></li><li role="none"><a role="menuitem" href="../ja/javascript-number-edge-cases.html" hreflang="ja" lang="ja" data-lang="ja"><span class="eg-ic-xs" aria-hidden="true"></span>日本語</a></li></ul>
+  </div>
+      <a href="https://github.com/kwy404/edgegoat" class="eg-iconbtn eg-hide-sm" aria-label="edgegoat en GitHub"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-github"></use></svg></a>
+      <button type="button" class="eg-iconbtn eg-theme" v-theme-toggle aria-label="Cambiar entre tema claro y oscuro" title="Tema claro u oscuro"><span class="eg-ti eg-ti-system"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-system"></use></svg></span><span class="eg-ti eg-ti-light"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-sun"></use></svg></span><span class="eg-ti eg-ti-dark"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-moon"></use></svg></span></button>
+      <details class="eg-burger"><summary class="eg-iconbtn" aria-label="Menú"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-menu"></use></svg></summary><nav class="eg-burger-panel" aria-label="Móvil"><a href="#try" class="eg-navlink">Pruébalo</a><a href="#catalog" class="eg-navlink">Catálogo</a><a href="test-timezones-javascript.html" class="eg-navlink" aria-current="page">Guías</a><a href="#quick-start" class="eg-navlink">Inicio rápido</a><a href="https://github.com/kwy404/edgegoat" class="eg-navlink">GitHub</a><a href="https://www.npmjs.com/package/edgegoat" class="eg-navlink">npm</a></nav></details>
+    </div>
+  </div>
+</header>
+<dialog id="palette" class="modal modal-top" aria-label="Buscar en el catálogo">
+  <div class="command-palette" data-m-command data-m-command-hotkey="mod+k" data-m-command-empty="Ningún número con ese nombre. Prueba con otra palabra.">
+    <label class="command-palette-search"><input class="command-palette-input" placeholder="Busca generadores, tags y guías" aria-label="Busca generadores, tags y guías"></label>
+    <div class="command-palette-list">
+      <p class="command-palette-heading">Generadores</p>
+      <a class="command-palette-item" href="?gen=dates#catalog" data-gen="dates" data-keywords="Dates generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg><span>dates()</span><span class="command-palette-shortcut">46</span></a>
+      <a class="command-palette-item" href="?gen=timeZones#catalog" data-gen="timeZones" data-keywords="Time zones generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-timeZones"></use></svg><span>timeZones()</span><span class="command-palette-shortcut">18</span></a>
+      <a class="command-palette-item" href="?gen=strings#catalog" data-gen="strings" data-keywords="Strings generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-strings"></use></svg><span>strings()</span><span class="command-palette-shortcut">49</span></a>
+      <a class="command-palette-item" href="?gen=numbers#catalog" data-gen="numbers" data-keywords="Numbers generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-numbers"></use></svg><span>numbers()</span><span class="command-palette-shortcut">26</span></a>
+      <a class="command-palette-item" href="?gen=numericStrings#catalog" data-gen="numericStrings" data-keywords="Numeric strings generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-numericStrings"></use></svg><span>numericStrings()</span><span class="command-palette-shortcut">17</span></a>
+      <a class="command-palette-item" href="?gen=bigints#catalog" data-gen="bigints" data-keywords="BigInts generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-bigints"></use></svg><span>bigints()</span><span class="command-palette-shortcut">8</span></a>
+      <a class="command-palette-item" href="?gen=urls#catalog" data-gen="urls" data-keywords="URLs generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-urls"></use></svg><span>urls()</span><span class="command-palette-shortcut">28</span></a>
+      <a class="command-palette-item" href="?gen=emails#catalog" data-gen="emails" data-keywords="Emails generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-emails"></use></svg><span>emails()</span><span class="command-palette-shortcut">26</span></a>
+      <a class="command-palette-item" href="?gen=paths#catalog" data-gen="paths" data-keywords="Paths generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-paths"></use></svg><span>paths()</span><span class="command-palette-shortcut">30</span></a>
+      <a class="command-palette-item" href="?gen=json#catalog" data-gen="json" data-keywords="JSON generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-json"></use></svg><span>json()</span><span class="command-palette-shortcut">22</span></a>
+      <a class="command-palette-item" href="?gen=arrays#catalog" data-gen="arrays" data-keywords="Arrays generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-arrays"></use></svg><span>arrays()</span><span class="command-palette-shortcut">14</span></a>
+      <p class="command-palette-heading">Tags</p>
+      <a class="command-palette-item" href="?tags=dst#catalog" data-tag="dst" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: dst</span><span class="command-palette-shortcut">26</span></a>
+      <a class="command-palette-item" href="?tags=year-boundary#catalog" data-tag="year-boundary" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: year-boundary</span><span class="command-palette-shortcut">7</span></a>
+      <a class="command-palette-item" href="?tags=surrogate#catalog" data-tag="surrogate" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: surrogate</span><span class="command-palette-shortcut">9</span></a>
+      <a class="command-palette-item" href="?tags=emoji#catalog" data-tag="emoji" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: emoji</span><span class="command-palette-shortcut">9</span></a>
+      <a class="command-palette-item" href="?tags=normalization#catalog" data-tag="normalization" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: normalization</span><span class="command-palette-shortcut">7</span></a>
+      <a class="command-palette-item" href="?tags=bidi#catalog" data-tag="bidi" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: bidi</span><span class="command-palette-shortcut">3</span></a>
+      <a class="command-palette-item" href="?tags=sign#catalog" data-tag="sign" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: sign</span><span class="command-palette-shortcut">7</span></a>
+      <a class="command-palette-item" href="?tags=nan#catalog" data-tag="nan" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: nan</span><span class="command-palette-shortcut">4</span></a>
+      <a class="command-palette-item" href="?tags=precision#catalog" data-tag="precision" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: precision</span><span class="command-palette-shortcut">8</span></a>
+      <a class="command-palette-item" href="?tags=traversal#catalog" data-tag="traversal" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: traversal</span><span class="command-palette-shortcut">3</span></a>
+      <a class="command-palette-item" href="?tags=windows#catalog" data-tag="windows" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: windows</span><span class="command-palette-shortcut">20</span></a>
+      <a class="command-palette-item" href="?tags=security#catalog" data-tag="security" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: security</span><span class="command-palette-shortcut">17</span></a>
+      <a class="command-palette-item" href="?tags=invalid#catalog" data-tag="invalid" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: invalid</span><span class="command-palette-shortcut">27</span></a>
+      <a class="command-palette-item" href="?tags=sparse#catalog" data-tag="sparse" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>Tag: sparse</span><span class="command-palette-shortcut">3</span></a>
+      <p class="command-palette-heading">Guías</p>
+      <a class="command-palette-item" href="test-timezones-javascript.html" data-keywords="guide zona horaria JavaScript probar zonas horarias JavaScript Date Intl.DateTimeFormat pruebas unitarias de fechas"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>Probar zonas horarias</span></a>
+      <a class="command-palette-item" href="test-daylight-saving-time-jest.html" data-keywords="guide horario de verano JavaScript probar cambio de hora Jest Vitest JavaScript Date"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>Probar el horario de verano</span></a>
+      <a class="command-palette-item" href="unicode-test-strings.html" data-keywords="guide Unicode JavaScript UTF-16 surrogate pairs cadenas en JavaScript emoji cortado por la mitad"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>Cadenas Unicode</span></a>
+      <a class="command-palette-item" href="javascript-number-edge-cases.html" data-keywords="guide números en JavaScript IEEE 754 NaN cero negativo precisión de punto flotante"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>Números</span></a>
+      <p class="command-palette-heading">Enlaces</p>
+      <a class="command-palette-item" href="https://github.com/kwy404/edgegoat" data-keywords="source code repository"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-github"></use></svg><span>Repositorio de GitHub</span></a>
+      <a class="command-palette-item" href="https://www.npmjs.com/package/edgegoat" data-keywords="package install"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-package"></use></svg><span>edgegoat en npm</span></a>
+      <a class="command-palette-item" href="../catalog.json" data-keywords="data download export"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-json"></use></svg><span>catalog.json</span></a>
+      <a class="command-palette-item" href="https://github.com/kwy404/edgegoat/blob/main/CHANGELOG.md" data-keywords="releases versions"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-steps"></use></svg><span>Changelog</span></a>
+      <button type="button" class="command-palette-item" data-action="theme" data-keywords="dark light mode appearance"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-moon"></use></svg><span>Cambiar el tema de color</span></button>
+    </div>
+    <div class="command-palette-footer"><span><kbd>Up</kbd> <kbd>Down</kbd> para moverte</span><span><kbd>Enter</kbd> para abrir</span><span><kbd>Esc</kbd> para cerrar</span></div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label="Cerrar la búsqueda">Cerrar</button></form>
+</dialog>
+<main id="main">
+
+<div class="eg-gtabs"><div class="eg-wrap">
+    <nav class="eg-gtabs-cat" aria-label="Categorías de guías"><a href="./#catalog"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-all"></use></svg>Catálogo</a><a href="test-timezones-javascript.html"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg>Tiempo<span class="eg-gtabs-n">2</span></a><a href="unicode-test-strings.html"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-strings"></use></svg>Unicode<span class="eg-gtabs-n">1</span></a><a href="javascript-number-edge-cases.html" aria-current="page"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-numbers"></use></svg>Números<span class="eg-gtabs-n">1</span></a></nav>
+    <nav class="eg-gtabs-sub" aria-label="Guías de Números"><a href="javascript-number-edge-cases.html" aria-current="page">Números</a></nav>
+  </div></div>
+<div class="eg-wrap eg-guide">
+  <header class="eg-guide-head">
+    <nav aria-label="Ruta de navegación"><ol class="eg-crumbs"><li><a href="./">edgegoat</a></li><li><a href="javascript-number-edge-cases.html">Números</a></li><li><span aria-current="page">Números</span></li></ol></nav>
+    <h1>Números</h1>
+    <p class="eg-lede" v-pre>Un número de JavaScript es un double IEEE 754. Eso trae dos ceros, un valor que no es igual a sí mismo, dos infinitos y enteros que dejan de ser exactos a partir de 2^53.</p>
+    <ul class="eg-gstats">
+      <li><span>Casos</span><b>26</b><small>numbers()</small></li>
+      <li><span>Tiempo de lectura</span><b>2 min</b><small>5 secciones</small></li>
+      <li><span>Actualizado</span><b>2026-12-04</b><small>edgegoat 1.1.1</small></li>
+    </ul>
+  </header>
+  <div class="eg-guide-grid">
+    <article class="eg-article">
+      <section id="el-bug-perder-el-signo-entre-1-y-0-1" class="eg-card" aria-labelledby="el-bug-perder-el-signo-entre-1-y-0-1-h"><h2 id="el-bug-perder-el-signo-entre-1-y-0-1-h">El bug: perder el signo entre -1 y 0</h2>
+<p>Un formateador que imprime la parte entera y la fracción por separado funciona con -1.5 y 0.5, pero no con -0.5: la parte entera de -0.5 es -0, y <code>String(-0)</code> es <code>"0"</code>. pdf.js tuvo exactamente este bug en <code>util.printf</code>, corregido en <a href="https://github.com/mozilla/pdf.js/pull/22017">mozilla/pdf.js#22017</a>.</p>
+</section>
+      <section id="una-implementacio-n-ingenua-que-falla-2" class="eg-card" aria-labelledby="una-implementacio-n-ingenua-que-falla-2-h"><h2 id="una-implementacio-n-ingenua-que-falla-2-h">Una implementación ingenua que falla</h2>
+<div class="ed" data-lang="js"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="js" aria-hidden="true">JS</span><span class="ed-title">example.js</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-1" v-copy-label="Copiado" aria-label="Copiar el código de example.js"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>Copiar</span></button></div><pre id="code-1" v-pre aria-label="Código de example.js" class="shiki numbered shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">function</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> formatFixed</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">n</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">digits</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">  const</span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF"> int</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">Math</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">trunc</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">n</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">  const</span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF"> frac</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">Math</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">abs</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">n</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> - </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">int</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">toFixed</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">digits</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">slice</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">1</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">); </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// ".50"</span></span>
+<span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">  return</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> String</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">int</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">) + </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">frac</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">formatFixed</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(-</span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">0.5</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">2</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">); </span><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// "0.50", expected "-0.50"</span></span></code></pre></div><!--/ed-->
+</section>
+      <section id="la-prueba-de-edgegoat-que-lo-detecta-3" class="eg-card" aria-labelledby="la-prueba-de-edgegoat-que-lo-detecta-3-h"><h2 id="la-prueba-de-edgegoat-que-lo-detecta-3-h">La prueba de edgegoat que lo detecta</h2>
+<div class="ed" data-lang="js"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="js" aria-hidden="true">JS</span><span class="ed-title">example.test.js</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-2" v-copy-label="Copiado" aria-label="Copiar el código de example.test.js"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>Copiar</span></button></div><pre id="code-2" v-pre aria-label="Código de example.test.js" class="shiki numbered shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">expect</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">test</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> 'vitest'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">numbers</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> 'edgegoat'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">test</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">each</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">numbers</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">tags:</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> [</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'sign'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'negative'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">] }))(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'$label keeps its sign'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, ({ </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">  expect</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">formatFixed</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">2</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">startsWith</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'-'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">)).</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">toBe</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> &#x3C; </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">0</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">});</span></span></code></pre></div><!--/ed-->
+<div class="callout callout-danger"><p class="callout-title">Falla con</p><p><code>-0.5</code>, <code>-0.0001</code> y <code>-1e-7</code>: cada uno se trunca a -0, que se imprime como 0. Una versión que respeta el signo formatea <code>Math.abs(n)</code> y antepone el signo menos cuando <code>n &lt; 0</code>.</p></div>
+</section>
+      <section id="infinity-es-un-valor-real-4" class="eg-card" aria-labelledby="infinity-es-un-valor-real-4-h"><h2 id="infinity-es-un-valor-real-4-h">Infinity es un valor real</h2>
+<p>Infinity aparece como centinela de "nunca caduca" o "sin límite". tough-cookie tuvo que tratar un max-age infinito como una cookie que nunca caduca (<a href="https://github.com/salesforce/tough-cookie/pull/644">salesforce/tough-cookie#644</a>). En otros sitios desborda: <code>setTimeout(fn, Infinity)</code> se dispara tras cerca de 1 ms en Node.js, porque los retrasos que no caben en 32 bits se restablecen a 1, y <code>JSON.stringify(Infinity)</code> es <code>"null"</code>.</p>
+</section>
+      <section id="que-contiene-numbers-5" class="eg-card" aria-labelledby="que-contiene-numbers-5-h"><h2 id="que-contiene-numbers-5-h">Qué contiene numbers()</h2>
+<ul>
+<li>Ceros y signos: <code>0</code>, <code>-0</code>, <code>-0.5</code>, <code>-0.0001</code>, <code>-1e-7</code>.</li>
+<li>Valores especiales: <code>NaN</code>, <code>Infinity</code>, <code>-Infinity</code>.</li>
+<li>Límites: <code>MAX_SAFE_INTEGER</code> y sus vecinos, <code>MIN_SAFE_INTEGER - 1</code>, <code>MAX_VALUE</code>, <code>MIN_VALUE</code>, <code>EPSILON</code>, <code>2^31</code>, <code>2^32</code>.</li>
+<li>Redondeo y formato: <code>0.1 + 0.2</code>, <code>1.005</code>, <code>0.5</code>, <code>1e21</code>, <code>1e-7</code>.</li>
+</ul>
+<p><code>numericStrings()</code> añade entradas como <code>""</code>, <code>"1e3"</code>, <code>"0x1A"</code>, <code>"1,5"</code> y <code>"9007199254740993"</code>, donde <code>Number</code>, <code>parseInt</code> y <code>parseFloat</code> no se ponen de acuerdo. <code>bigints()</code> cubre los límites de int64 y uint64.</p>
+</section>
+      <section id="faq" class="eg-card" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
+        <div class="eg-faq" v-pre>
+    <details class="eg-faq-item" name="faq" open><summary><span class="eg-faq-n" aria-hidden="true">01</span><span class="eg-faq-q">¿Por qué 0.1 + 0.2 no es 0.3 en JavaScript?</span><svg class="eg-ic eg-faq-ic" aria-hidden="true" focusable="false"><use href="#i-ui-plus"></use></svg></summary><div class="eg-faq-a"><p>Ni 0.1 ni 0.2 tienen una representación binaria exacta, así que su suma es 0.30000000000000004. Compara con una tolerancia o guarda el dinero en céntimos enteros.</p></div></details>
+    <details class="eg-faq-item" name="faq"><summary><span class="eg-faq-n" aria-hidden="true">02</span><span class="eg-faq-q">¿Cuál es el mayor entero seguro en JavaScript?</span><svg class="eg-ic eg-faq-ic" aria-hidden="true" focusable="false"><use href="#i-ui-plus"></use></svg></summary><div class="eg-faq-a"><p><code>Number.MAX_SAFE_INTEGER</code>, 2^53 - 1 (9007199254740991). Por encima, los enteros consecutivos ya no se pueden representar todos, así que <code>2 ** 53 + 1 === 2 ** 53</code>. Usa BigInt o cadenas para IDs de 64 bits.</p></div></details>
+    <details class="eg-faq-item" name="faq"><summary><span class="eg-faq-n" aria-hidden="true">03</span><span class="eg-faq-q">¿Cómo compruebo si un valor es NaN?</span><svg class="eg-ic eg-faq-ic" aria-hidden="true" focusable="false"><use href="#i-ui-plus"></use></svg></summary><div class="eg-faq-a"><p>Usa <code>Number.isNaN(x)</code>. El <code>isNaN</code> global convierte antes su argumento, así que <code>isNaN("abc")</code> es true, y <code>x === NaN</code> es siempre false.</p></div></details>
+    <details class="eg-faq-item" name="faq"><summary><span class="eg-faq-n" aria-hidden="true">04</span><span class="eg-faq-q">¿Por qué 1e21 se imprime en notación exponencial?</span><svg class="eg-ic eg-faq-ic" aria-hidden="true" focusable="false"><use href="#i-ui-plus"></use></svg></summary><div class="eg-faq-a"><p><code>Number.prototype.toString</code> pasa a notación exponencial para magnitudes desde 1e21 y por debajo de 1e-6, así que <code>String(1e21)</code> es <code>"1e+21"</code> y las comprobaciones que esperan solo dígitos fallan.</p></div></details>
+  </div>
+      </section>
+    </article>
+    <aside class="eg-guide-side" aria-label="Casos relacionados e índice">
+      <div class="eg-side-card">
+        <div class="eg-side-head"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-numbers"></use></svg></span><div><p class="eg-side-kicker">Del programa</p><p class="eg-side-title">26 casos para esta guía</p></div></div>
+        <ul class="eg-specs">
+          <li><a href="./?case=numbers-1#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>zero</span><code v-pre>0</code></a></li>
+          <li><a href="./?case=numbers-2#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>negative zero</span><code v-pre>-0</code></a></li>
+          <li><a href="./?case=numbers-3#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>NaN</span><code v-pre>NaN</code></a></li>
+          <li><a href="./?case=numbers-4#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>Infinity</span><code v-pre>Infinity</code></a></li>
+          <li><a href="./?case=numbers-5#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>-Infinity</span><code v-pre>-Infinity</code></a></li>
+          <li><a href="./?case=numbers-6#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>MAX_SAFE_INTEGER</span><code v-pre>9007199254740991</code></a></li>
+          <li><a href="./?case=numbers-7#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>MAX_SAFE_INTEGER + 1</span><code v-pre>9007199254740992</code></a></li>
+          <li><a href="./?case=numbers-8#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>MAX_SAFE_INTEGER + 2</span><code v-pre>9007199254740992</code></a></li>
+        </ul>
+        <a href="./?gen=numbers#catalog" class="eg-btn eg-btn-primary eg-btn-block">Abrirlos en el catálogo <svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-arrow"></use></svg></a>
+      </div>
+      <nav class="eg-side-card eg-toc" aria-labelledby="toc-h">
+        <p id="toc-h" class="eg-toc-title">En esta página</p>
+        <ul><li><a href="#el-bug-perder-el-signo-entre-1-y-0-1">El bug: perder el signo entre -1 y 0</a></li><li><a href="#una-implementacio-n-ingenua-que-falla-2">Una implementación ingenua que falla</a></li><li><a href="#la-prueba-de-edgegoat-que-lo-detecta-3">La prueba de edgegoat que lo detecta</a></li><li><a href="#infinity-es-un-valor-real-4">Infinity es un valor real</a></li><li><a href="#que-contiene-numbers-5">Qué contiene numbers()</a></li><li><a href="#faq">FAQ</a></li></ul>
+      </nav>
+    </aside>
+  </div>
+  <section class="eg-more-guides" aria-labelledby="more-h">
+    <h2 id="more-h">Más guías</h2>
+    <ul class="eg-posters eg-posters-sm">
+      <li><a href="test-timezones-javascript.html" class="eg-poster eg-poster-sm"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg></span><span class="eg-poster-cat">Tiempo</span><strong>Probar zonas horarias</strong></a></li>
+      <li><a href="test-daylight-saving-time-jest.html" class="eg-poster eg-poster-sm"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg></span><span class="eg-poster-cat">Tiempo</span><strong>Probar el horario de verano</strong></a></li>
+      <li><a href="unicode-test-strings.html" class="eg-poster eg-poster-sm"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-strings"></use></svg></span><span class="eg-poster-cat">Unicode</span><strong>Cadenas Unicode</strong></a></li>
+    </ul>
+  </section>
+</div>
+</main>
+<footer class="eg-foot">
+  <div class="eg-foot-scallop" aria-hidden="true"></div>
+  <div class="eg-wrap eg-foot-grid">
+    <div class="eg-foot-brand">
+      <a href="./" class="eg-brand"><svg class="eg-seal" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="sl44-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-fur-hi)"/><stop offset="1" stop-color="var(--c-fur-lo)"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="48" class="eg-seal-disc"/>
+  <circle cx="50" cy="50" r="36" class="eg-seal-in"/>
+  <circle cx="93" cy="50" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="87.23909236273087" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="87.23909236273086" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="50" cy="93" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.50000000000001" cy="87.23909236273087" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="12.760907637269135" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="7" cy="50.00000000000001" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="12.760907637269128" cy="28.50000000000001" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.499999999999982" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="49.99999999999999" cy="7" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="87.23909236273084" cy="28.499999999999982" r="4.2" class="eg-seal-bulb" style="--b:3"/>
+  <g transform="translate(-11 134) scale(.8)">
+    <path class="eg-goat-neck" d="M38 -82c6-16 16-26 28-30l14 20c-8 6-14 16-18 30z" fill="url(#sl44-fur)"/>
+    <path class="eg-goat-head" d="M62 -116c10-6 24-4 32 4l20 22c4 6 0 12-8 12h-18c-12 0-22-6-28-16-6-10-6-18 2-22z" fill="url(#sl44-fur)"/>
+    <path class="eg-goat-beard" d="M90 -78c0 10-4 20-10 24 0-8 0-16 2-24z"/>
+    <path class="eg-goat-ear" d="M66 -104c-12 0-20 4-24 10 10 2 18 0 26-4z"/>
+    <path class="eg-goat-horn eg-goat-horn-near" d="M78 -116c0-18-14-30-32-30 14 6 22 16 24 32z"/>
+    <circle class="eg-goat-eye" cx="84" cy="-102" r="3.6"/>
+    <path class="eg-goat-fez" d="M70 -126l-4-18c8-4 18-4 26 0l-4 18c-6 2-12 2-18 0z"/>
+  </g>
+</svg><span class="eg-word">edge<b>goat</b></span></a>
+      <p>Las entradas que rompen el código, listas para tus tests. 284 casos, cero dependencias, licencia MIT.</p>
+      <p class="eg-made">Hecho por <a href="https://github.com/kwy404" rel="me noopener">Alexandre Kohler</a> <span class="eg-social"><a href="https://github.com/kwy404" rel="me noopener" aria-label="Alexandre Kohler en GitHub"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-github"></use></svg></a><a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener" aria-label="Alexandre Kohler en LinkedIn"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-linkedin"></use></svg></a></span></p>
+      <p class="eg-built">Hecho con <a href="https://github.com/kwy404/monsoon">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js">Voodoo.js</a> y <a href="https://github.com/kwy404/glyphfox">glyphfox</a>.</p>
+    </div>
+    <nav aria-label="Guías">
+      <p class="eg-foot-title">Guías</p>
+      <ul><li><a href="test-timezones-javascript.html">Zonas horarias</a></li><li><a href="test-daylight-saving-time-jest.html">Horario de verano</a></li><li><a href="unicode-test-strings.html">Cadenas Unicode</a></li><li><a href="javascript-number-edge-cases.html">Números</a></li></ul>
+    </nav>
+    <nav aria-label="edgegoat">
+      <p class="eg-foot-title">edgegoat</p>
+      <ul>
+        <li><a href="#catalog">Catálogo de casos</a></li>
+        <li><a href="../catalog.json">catalog.json</a></li>
+        <li><a href="https://github.com/kwy404/edgegoat">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/edgegoat">npm</a></li>
+        <li><a href="https://github.com/kwy404/edgegoat/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/kwy404/edgegoat/blob/main/CONTRIBUTING.md">Contribuir</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Más de kwy404" class="eg-foot-more">
+      <p class="eg-foot-title">Más de kwy404</p>
+      <ul><li><a href="https://kwy404.github.io/monsoon/">Monsoon</a><span>CSS utility-first desde un CDN, sin paso de build, un tema completo a partir de un solo color.</span></li><li><a href="https://kwy404.github.io/Voodoo.js/">Voodoo.js</a><span>El framework de JavaScript que parte del HTML: directivas reactivas y JSX en un archivo HTML normal.</span></li><li><a href="https://kwy404.github.io/glyphfox/">glyphfox</a><span>Iconos open source variables y transformables en una cuadrícula de 24, para cualquier framework.</span></li><li><a href="https://kwy404.github.io/breakhound/">breakhound</a><span>Encuentra bugs en cualquier librería de JavaScript o TypeScript de forma automática, sin necesidad de tests.</span></li><li><a href="https://kwy404.github.io/vueleap/">vueleap</a><span>Migra de Vue 2 a Vue 3 con un solo comando, con las flags exactas de @vue/compat que necesitas.</span></li><li><a href="https://kwy404.github.io/graphemely/">graphemely</a><span>Trunca, corta y cuenta strings con emoji de forma segura, por grapheme cluster.</span></li><li><a href="https://kwy404.github.io/numberparrot/">numberparrot</a><span>Convierte strings de números y monedas localizados de vuelta en números reales, para cualquier locale.</span></li><li><a href="https://kwy404.github.io/cookieowl/">cookieowl</a><span>Banner de consentimiento de cookies gratuito para LGPD y GDPR que de verdad bloquea los rastreadores antes del consentimiento.</span></li><li><a href="https://kwy404.github.io/installkite/">installkite</a><span>Haz que cualquier sitio web sea instalable y funcione sin conexión con un solo comando.</span></li><li><a href="https://kwy404.github.io/a11ymedic/">a11ymedic</a><span>El verificador de accesibilidad que explica cada problema y da la corrección exacta.</span></li><li><a href="https://kwy404.github.io/fontsketch/">fontsketch</a><span>Convierte tu letra a mano en una fuente, gratis en el navegador.</span></li><li><a href="https://kwy404.github.io/kastor/">kastor</a><span>El ORM de TypeScript para PostgreSQL, MySQL, SQLite, SQL Server, Oracle, MongoDB y más.</span></li></ul>
+    </nav>
+  </div>
+  <div class="eg-wrap eg-foot-bottom"><p>Licencia MIT. Ledge la cabra camina por los bordes para que tu código no se caiga de ellos.</p><p><a href="../sitemap.xml">Mapa del sitio</a></p></div>
+</footer>
+</body>
+</html>

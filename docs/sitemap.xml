@@ -1,8 +1,183 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kwy404.github.io/edgegoat/</loc><lastmod>2026-10-17</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://kwy404.github.io/edgegoat/test-timezones-javascript.html</loc><lastmod>2026-10-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html</loc><lastmod>2026-10-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kwy404.github.io/edgegoat/unicode-test-strings.html</loc><lastmod>2026-10-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html</loc><lastmod>2026-10-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/test-timezones-javascript.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/unicode-test-strings.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/pt/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/pt/test-timezones-javascript.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/pt/test-daylight-saving-time-jest.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/pt/unicode-test-strings.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/pt/javascript-number-edge-cases.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/es/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/es/test-timezones-javascript.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/es/test-daylight-saving-time-jest.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/es/unicode-test-strings.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/ja/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/ja/test-timezones-javascript.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-timezones-javascript.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-timezones-javascript.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/ja/unicode-test-strings.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/unicode-test-strings.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/unicode-test-strings.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/edgegoat/ja/javascript-number-edge-cases.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/javascript-number-edge-cases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/javascript-number-edge-cases.html"/>
+  </url>
 </urlset>

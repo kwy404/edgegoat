@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ja">
+<head><script>/*cs-force*/(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)'),L={'colmeia-clara':1,papel:1};function t(){var s=r.getAttribute('data-site-theme');if(s)return L[s]?'light':'dark';var a=r.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return q.matches?'light':'dark'}function p(){var c='only '+t(),m=document.querySelectorAll('meta[name=color-scheme]'),i;if(r.style.colorScheme!==c)r.style.colorScheme=c;if(!m.length&&document.head){var n=document.createElement('meta');n.name='color-scheme';document.head.appendChild(n);m=[n]}for(i=0;i<m.length;i++)if(m[i].content!==c)m[i].content=c}var z=document.createElement('style');z.textContent=':root[data-theme=light],:root.light{color-scheme:only light!important}:root[data-theme=dark],:root.dark{color-scheme:only dark!important}:root[data-site-theme=colmeia-clara],:root[data-site-theme=papel]{color-scheme:only light!important}';(document.head||r).appendChild(z);p();new MutationObserver(p).observe(r,{attributes:true,attributeFilter:['data-theme','data-site-theme','style']});if(q.addEventListener)q.addEventListener('change',p);document.addEventListener('DOMContentLoaded',p)})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('voodoo:theme');if(t&&t.charAt(0)==='"')t=JSON.parse(t);var r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme='only '+t}}catch(e){}})();</script>
+
+<script src="../seasons.js"></script>
+<title>JestとVitestで夏時間をテストする | edgegoat</title>
+<meta name="description" content="夏時間の開始と終了の実際の瞬間を使って、日数、時間、間隔を加算するコードをテストします。">
+<link rel="canonical" href="https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html">
+<link rel="alternate" hreflang="en" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html">
+<link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/edgegoat/pt/test-daylight-saving-time-jest.html">
+<link rel="alternate" hreflang="es" href="https://kwy404.github.io/edgegoat/es/test-daylight-saving-time-jest.html">
+<link rel="alternate" hreflang="ja" href="https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html">
+<link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/edgegoat/test-daylight-saving-time-jest.html">
+<meta name="author" content="Alexandre Kohler">
+<meta name="theme-color" content="#c8264b">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="edgegoat">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="JestとVitestで夏時間をテストする | edgegoat">
+<meta property="og:description" content="夏時間の開始と終了の実際の瞬間を使って、日数、時間、間隔を加算するコードをテストします。">
+<meta property="og:url" content="https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html">
+<meta property="og:image" content="https://kwy404.github.io/edgegoat/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="縞模様の大テントの下、-0 と NaN の重りがついた棒を持って綱の上でバランスをとるヤギのレッジ。下の安全ネットにはエッジケースがいくつか落ちている">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JestとVitestで夏時間をテストする | edgegoat">
+<meta name="twitter:description" content="夏時間の開始と終了の実際の瞬間を使って、日数、時間、間隔を加算するコードをテストします。">
+<meta name="twitter:image" content="https://kwy404.github.io/edgegoat/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="../fonts/ultra-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" defer></script>
+<script src="../site.js" defer></script>
+<script type="application/json" id="eg-i18n">{"common":{"skip":"本文へスキップ","home":"edgegoat ホーム","github":"GitHub の edgegoat","theme":"ライトテーマとダークテーマを切り替える","themeTitle":"ライト / ダークテーマ","copy":"コピー","copied":"コピーしました","cases":"{n} 件","case":"1 件","menu":"メニュー","close":"閉じる","changelog":"変更履歴","copyCode":"{title} のコードをコピー","codeOf":"{title} のコード","terminal":"ターミナル"},"try":{"act":"第一幕","title":"自分のコードで試す","step1":"データ型を選ぶ","typeGroup":"データ型","paste":"またはコードの値を貼り付ける","pastePlaceholder":"ana@example.com, 42, 2026-03-08, C:\\Users","detected":"{kind}のようなので、{gen}() のケースを表示します。","noKind":"edgegoat には、この種類の値のケースがまだありません。","zone":"タイムゾーン","zonePlaceholder":"既定: 厄介な 7 つのゾーン","zoneList":"おすすめのタイムゾーン","year":"年","yearPlaceholder":"2026","yearUp":"翌年","yearDown":"前年","step2":"エッジケースを見る","tagGroup":"タグで絞り込む","step3":"自分の関数で実行する","optional":"任意","srcLabel":"JavaScript のアロー関数で書いた自分の関数","run":"すべてのケースで実行","running":"実行中","reset":"リセット","note":"ブラウザー内の worker で実行します。データはどこにも送信されません。","threw":"落ちた","odd":"ふらついた","ok":"渡りきった","yourFunction":"あなたの関数","showAll":"{n} 件すべて表示","showFewer":"表示を減らす","allPassed":"{n} 件すべてが例外を投げずに渡りきりました。","threwN":"{n} 件がネットに落下 (例外を投げた)","oddN":"{n} 件がふらついた (怪しい値を返した)","outOf":"{n} 件中 {parts}。これらが先頭に並びます。","and":"、","noMatch":"この条件に合うケースはありません。タグを外すか、別のゾーンを試してください。","timeout":"関数が {s} 秒以上動き続けたため停止しました。無限ループになっていませんか?","parse":"コードを解析できません: {msg}","notFn":"関数を書いてください。例: (value) => value.trim()","noStart":"このブラウザーではデモを開始できませんでした。","oddNaN":"NaN を返した","oddInvalid":"Invalid Date を返した","oddUndefined":"undefined を返した","oddSurrogate":"絵文字の片割れ (孤立したサロゲート) を返した","oddText":"テキストに {word} が含まれている","net":"安全ネット","netEmpty":"ネットはまだ空です。関数を実行すると、どのケースが落ちるかわかります。","netCaught":"ネットで受け止めた","copyTest":"このテストをコピー","testComment":"テスト対象の関数に置き換えてください。","kinds":{"dates":"日付","timeZones":"IANA タイムゾーン","strings":"テキスト","numbers":"数値","numericStrings":"テキストで書かれた数値","bigints":"BigInt","urls":"URL","emails":"メールアドレス","paths":"ファイルパス","json":"JSON テキスト","arrays":"配列"},"types":{"strings":"テキスト","numbers":"数値","dates":"日付","emails":"メール","urls":"URL","paths":"ファイルパス","json":"JSON","arrays":"配列","timeZones":"タイムゾーン","numericStrings":"数値テキスト","bigints":"BigInt"}},"lab":{"act":"第二幕","eyebrow":"プログラム冊子","h2":"演目表の全ケース","intro":"ライブラリ自身から生成した全 {total} 件のエッジケース。幕とタグで絞り込み、検索し、ケースを開くとチケットを発行できます。コードポイントで見た値、コードが壊れる理由、貼り付けて使えるテストがそろっています。","rail":"ジェネレーターとタグで絞り込む","acts":"幕","all":"すべてのケース","tags":"タグ","tagGroup":"タグで絞り込み (いずれか)","fewer":"少なく表示","allTags":"すべてのタグ","searchPlaceholder":"{total} 件のケースを検索: dst, surrogate, -0","searchLabel":"ケースを検索","removeGen":"ジェネレーター {gen} の絞り込みを解除","removeTag":"タグ {tag} の絞り込みを解除","clear":"クリア","statusAll":"{n} 件","statusSome":"{total} 件中 {n} 件","statusNone":"該当なし","caption":"全 {total} 件のエッジケース。行を選ぶと詳しく確認できます。","colNo":"No.","colCase":"ケース","colValue":"値","colTags":"タグ","emptyTitle":"綱の上は無人です","emptyText":"現在の検索条件と絞り込みに合うものはありません。","emptyClear":"絞り込みを解除","footInfo":"edgegoat {version} から生成。絵文字と不可視文字はエスケープで表示しています。","keyMove":"移動","keySearch":"検索","inspector":"ケースインスペクター","ticket":"入場券 1 枚","caseNo":"ケース #{no}","closeInspector":"インスペクターを閉じる","value":"値","copyValue":"エスケープした値をコピー","points":"コードポイント","morePoints":"ほか {n} コードポイント","why":"コードが壊れる理由","zone":"タイムゾーン","ref":"実際のバグや仕様を読む","snippet":"テストスニペット","tabCase":"このケース","tabFilter":"現在の絞り込み","copyCase":"このケースのテストをコピー","copyFilter":"現在の絞り込みのテストをコピー","pickTitle":"ケースを選んでください","pickText":"行を選ぶと、エスケープしたコードポイントでの値、コードが壊れる理由、貼り付けて使える test.each が表示されます。","unit":"{n} ユニット","units":"{n} ユニット","point":"{n} コードポイント","pointsN":"{n} コードポイント","grapheme":"{n} 書記素","graphemes":"{n} 書記素","codeUnits":"{n} コードユニット (一部のみ表示)","noneMatch":"現在の絞り込みに合うケースはありません。","nCases":"{n} 件","nMatching":"「{q}」に一致する {n} 件"},"season":{"mode":"{name}モード","theme":"{name}テーマ","off":"オフにする","offLabel":"{name}モードをオフにする","names":{"newyear":"お正月","carnival":"カーニバル","easter":"イースター","valentine":"バレンタイン","junina":"七夕","halloween":"ハロウィン","christmas":"クリスマス"}},"search":{"empty":"その名前の演目はありません。別の言葉で試してください。"}}</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "夏時間をテストする",
+      "description": "夏時間の開始と終了の実際の瞬間を使って、日数、時間、間隔を加算するコードをテストします。",
+      "url": "https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html",
+      "image": "https://kwy404.github.io/edgegoat/og.png",
+      "datePublished": "2026-10-12",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "proficiencyLevel": "Intermediate",
+      "author": {
+        "@type": "Person",
+        "name": "Alexandre Kohler",
+        "url": "https://github.com/kwy404",
+        "sameAs": [
+          "https://github.com/kwy404",
+          "https://www.linkedin.com/in/alexandre-silva-173687256/"
+        ]
+      },
+      "about": [
+        "JavaScript 夏時間",
+        "夏時間 テスト",
+        "サマータイム 日付 バグ",
+        "Jest",
+        "Vitest",
+        "JavaScript Date"
+      ],
+      "timeRequired": "PT4M",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "edgegoat",
+        "url": "https://kwy404.github.io/edgegoat/ja/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "edgegoat",
+          "item": "https://kwy404.github.io/edgegoat/ja/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "時間",
+          "item": "https://kwy404.github.io/edgegoat/ja/test-timezones-javascript.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "夏時間",
+          "item": "https://kwy404.github.io/edgegoat/ja/test-daylight-saving-time-jest.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Jestで夏時間の切り替え時に日付をモックするには？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "jest.useFakeTimers({ now: date }) を使うか、edgegoatの withFrozenTime(date, fn) を使います。後者は Date だけを置き換え、タイマーには触れません。withTimeZone() と組み合わせれば、タイムゾーンも制御できます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "夏時間の瞬間はハードコードされていますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "いいえ。edgegoatは Intl.DateTimeFormat でUTCオフセットを走査し、各切り替えを二分探索で分単位まで絞り込むため、ランタイムのtzデータベースと一致します。テストスイートでは、すべてのケースが実際の切り替えであることを検証しています。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "夏時間のルールが特殊なタイムゾーンはどれですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Australia/Lord_Howeは30分、Antarctica/Trollは2時間ずれます。America/Sao_Paulo は2019年まで午前0時に切り替わっていました。また、tzデータベースはEurope/Dublinを負の夏時間差でモデル化しています。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="antialiased eg-body">
+<svg class="eg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-all" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M14 8.5h.01"/><path d="M14 12h.01"/><path d="M14 15.5h.01"/></g></symbol>
+<symbol id="i-dates" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M5 4h14a2 2 0 0 1 2 2v4H3V6a2 2 0 0 1 2-2Z" fill="currentColor" stroke="none" opacity="0.3"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M7 15a1 1 0 1 0 2 0a1 1 0 1 0-2 0Zm1 0h.01"/><path d="M12 15h4"/></g></symbol>
+<symbol id="i-timeZones" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></g></symbol>
+<symbol id="i-strings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4h14v3"/><path d="M12 4v16"/><path d="M9 20h6"/></g></symbol>
+<symbol id="i-numbers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3L8 21"/><path d="M16 3l-2 18"/></g></symbol>
+<symbol id="i-numericStrings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H5.5A1.5 1.5 0 0 1 4 9.5v-3A1.5 1.5 0 0 1 5.5 5h3A1.5 1.5 0 0 1 10 6.5V12c0 3.5-1.7 5.7-5 7"/><path d="M20 11h-4.5A1.5 1.5 0 0 1 14 9.5v-3A1.5 1.5 0 0 1 15.5 5h3A1.5 1.5 0 0 1 20 6.5V12c0 3.5-1.7 5.7-5 7"/></g></symbol>
+<symbol id="i-bigints" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4Z"/></g></symbol>
+<symbol id="i-urls" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 10.23L4.58 13.06A4.5 4.5 0 0 0 10.94 19.42L13.77 16.6"/><path d="M10.23 7.4L13.06 4.58A4.5 4.5 0 0 1 19.42 10.94L16.6 13.77"/><path d="M9.17 14.83L14.83 9.17"/></g></symbol>
+<symbol id="i-emails" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M15.5 8.5V13a2.75 2.75 0 0 0 5.5 0V12a9 9 0 1 0-3.46 7.09"/></g></symbol>
+<symbol id="i-paths" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><path d="M2 11h20"/></g></symbol>
+<symbol id="i-json" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-1"/></g></symbol>
+<symbol id="i-arrays" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5v18h3"/><path d="M16 3h3v18h-3"/></g></symbol>
+<symbol id="i-ui-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4"/><path d="M7.62 10.09A3.5 3.5 0 0 1 10.09 7.62"/></g></symbol>
+<symbol id="i-ui-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle class="gf-secondary" cx="12" cy="12" r="4" fill="currentColor" stroke="none" opacity="0.3"/><circle cx="12" cy="12" r="4"/><path d="M12 4.5L12 2"/><path d="M19.5 12L22 12"/><path d="M12 19.5L12 22"/><path d="M4.5 12L2 12"/><path d="M17.66 6.34L18.72 5.28"/><path d="M17.66 17.66L18.72 18.72"/><path d="M6.34 17.66L5.28 18.72"/><path d="M6.34 6.34L5.28 5.28"/></g></symbol>
+<symbol id="i-ui-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M11.44 3.5A9 9 0 1 0 20.46 13.34A7 7 0 0 1 11.44 3.5Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M11.44 3.5A9 9 0 1 0 20.46 13.34A7 7 0 0 1 11.44 3.5Z"/><path d="M17 4.5Q17.3 6.7 19.5 7Q17.3 7.3 17 9.5Q16.7 7.3 14.5 7Q16.7 6.7 17 4.5Z"/></g></symbol>
+<symbol id="i-ui-system" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></g></symbol>
+<symbol id="i-ui-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></g></symbol>
+<symbol id="i-ui-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></g></symbol>
+<symbol id="i-ui-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></g></symbol>
+<symbol id="i-ui-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M6.56 5.59L13.1 5.31A1.5 1.5 0 0 1 14.23 5.75L20.49 12A2 2 0 0 1 20.49 14.83L14.83 20.49A2 2 0 0 1 12 20.49L5.75 14.23A1.5 1.5 0 0 1 5.31 13.1L5.59 6.56A1 1 0 0 1 6.56 5.59Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M6.56 5.59L13.1 5.31A1.5 1.5 0 0 1 14.23 5.75L20.49 12A2 2 0 0 1 20.49 14.83L14.83 20.49A2 2 0 0 1 12 20.49L5.75 14.23A1.5 1.5 0 0 1 5.31 13.1L5.59 6.56A1 1 0 0 1 6.56 5.59Z"/><path d="M8.53 9.53a1 1 0 1 0 2 0a1 1 0 1 0-2 0Zm1 0h.01"/></g></symbol>
+<symbol id="i-ui-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-2-5-3-9-3v14c4 0 7 1 9 3 2-2 5-3 9-3V4c-4 0-7 1-9 3Z"/><path d="M12 7v14"/><path d="M6.25 9.5c.9 0 1.7 .1 2.5 .4"/><path d="M17.75 9.5c-.9 0-1.7 .1-2.5 .4"/><path d="M6.25 13.5c.9 0 1.7 .1 2.5 .4"/><path d="M17.75 13.5c-.9 0-1.7 .1-2.5 .4"/></g></symbol>
+<symbol id="i-ui-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></g></symbol>
+<symbol id="i-ui-bug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="13" rx="4"/><path d="M9 8.5V8a3 3 0 0 1 6 0v.5"/><path d="M8 12l-4-2"/><path d="M8 15.5H4"/><path d="M8 19l-4 2"/><path d="M16 12l4-2"/><path d="M16 15.5h4"/><path d="M16 19l4 2"/></g></symbol>
+<symbol id="i-ui-terminal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3"/><path d="M12 15h6"/></g></symbol>
+<symbol id="i-ui-json" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-1"/></g></symbol>
+<symbol id="i-ui-steps" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l1.5-1v4"/><path d="M4 11a1.5 1.5 0 0 1 3 0c0 1.2-3 1.8-3 3h3"/><path d="M4 17h2.5a1 1 0 0 1 0 2h-1h1a1 1 0 0 1 0 2H4"/><path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/></g></symbol>
+<symbol id="i-ui-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></g></symbol>
+<symbol id="i-ui-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></g></symbol>
+<symbol id="i-ui-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></g></symbol>
+<symbol id="i-ui-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></g></symbol>
+<symbol id="i-ui-minus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g></symbol>
+<symbol id="i-ui-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M13.46 4.08L15.14 7.84A.7 .7 0 0 0 15.7 8.25L19.8 8.68A1.6 1.6 0 0 1 20.7 11.46L17.64 14.22A.7 .7 0 0 0 17.43 14.88L18.28 18.91A1.6 1.6 0 0 1 15.91 20.62L12.35 18.57A.7 .7 0 0 0 11.65 18.57L8.09 20.62A1.6 1.6 0 0 1 5.72 18.91L6.57 14.88A.7 .7 0 0 0 6.36 14.22L3.3 11.46A1.6 1.6 0 0 1 4.2 8.68L8.3 8.25A.7 .7 0 0 0 8.86 7.84L10.54 4.08A1.6 1.6 0 0 1 13.46 4.08Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M13.46 4.08L15.14 7.84A.7 .7 0 0 0 15.7 8.25L19.8 8.68A1.6 1.6 0 0 1 20.7 11.46L17.64 14.22A.7 .7 0 0 0 17.43 14.88L18.28 18.91A1.6 1.6 0 0 1 15.91 20.62L12.35 18.57A.7 .7 0 0 0 11.65 18.57L8.09 20.62A1.6 1.6 0 0 1 5.72 18.91L6.57 14.88A.7 .7 0 0 0 6.36 14.22L3.3 11.46A1.6 1.6 0 0 1 4.2 8.68L8.3 8.25A.7 .7 0 0 0 8.86 7.84L10.54 4.08A1.6 1.6 0 0 1 13.46 4.08Z"/></g></symbol>
+<symbol id="i-ui-net" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20V5h20v15"/><path d="M2 10h20"/><path d="M2 15h20"/><path d="M7 5v15"/><path d="M12 5v15"/><path d="M17 5v15"/></g></symbol>
+<symbol id="i-ui-hat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v13"/><path d="M3 17h18"/><path d="M7 13h10"/></g></symbol>
+<symbol id="i-ui-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l12-8Z"/></g></symbol>
+<symbol id="i-ui-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M13.91 4.2L21.7 17.7A2.2 2.2 0 0 1 19.8 21L4.2 21A2.2 2.2 0 0 1 2.3 17.7L10.09 4.2A2.2 2.2 0 0 1 13.91 4.2Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M13.91 4.2L21.7 17.7A2.2 2.2 0 0 1 19.8 21L4.2 21A2.2 2.2 0 0 1 2.3 17.7L10.09 4.2A2.2 2.2 0 0 1 13.91 4.2Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></g></symbol>
+<symbol id="i-ui-time" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></symbol>
+<symbol id="i-ui-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></g></symbol>
+<symbol id="i-ui-package" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="gf-secondary" d="M12 2l9 5-9 5-9-5Z" fill="currentColor" stroke="none" opacity="0.3"/><path d="M12 2l9 5v10l-9 5-9-5V7Z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/><path d="M7.5 4.5l9 5"/></g></symbol>
+<symbol id="i-brand-github" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 21.5v-3c0-1.2 .3-2 .9-2.6A6.3 6.3 0 0 1 5 10a5.9 5.9 0 0 1 1.3-3.6V2.6l3.2 1.9a10.5 10.5 0 0 1 5 0l3.2-1.9v3.8A5.9 5.9 0 0 1 19 10a6.3 6.3 0 0 1-5.4 5.9c.6 .6 .9 1.4 .9 2.6v3"/><path d="M9.5 19.4c-2.7 .7-4.2-.3-5.2-1.6-.6-.8-1.2-1.2-2-1.3"/></g></symbol>
+<symbol id="i-brand-linkedin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect class="gf-secondary" x="2" y="2" width="20" height="20" rx="3" fill="currentColor" stroke="none" opacity="0.3"/><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 7h.01M7 10.5V17"/><path d="M11.5 10.5V17m0-3.75a2.75 2.75 0 0 1 5.5 0V17"/></g></symbol>
+</defs></svg>
+<a href="#main" class="eg-skip">本文へスキップ</a>
+<header class="eg-top">
+  <div class="eg-top-in">
+    <a href="./" class="eg-brand" aria-label="edgegoat ホーム"><svg class="eg-seal" viewBox="0 0 100 100" width="38" height="38" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="sl38-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-fur-hi)"/><stop offset="1" stop-color="var(--c-fur-lo)"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="48" class="eg-seal-disc"/>
+  <circle cx="50" cy="50" r="36" class="eg-seal-in"/>
+  <circle cx="93" cy="50" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="87.23909236273087" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="87.23909236273086" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="50" cy="93" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.50000000000001" cy="87.23909236273087" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="12.760907637269135" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="7" cy="50.00000000000001" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="12.760907637269128" cy="28.50000000000001" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.499999999999982" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="49.99999999999999" cy="7" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="87.23909236273084" cy="28.499999999999982" r="4.2" class="eg-seal-bulb" style="--b:3"/>
+  <g transform="translate(-11 134) scale(.8)">
+    <path class="eg-goat-neck" d="M38 -82c6-16 16-26 28-30l14 20c-8 6-14 16-18 30z" fill="url(#sl38-fur)"/>
+    <path class="eg-goat-head" d="M62 -116c10-6 24-4 32 4l20 22c4 6 0 12-8 12h-18c-12 0-22-6-28-16-6-10-6-18 2-22z" fill="url(#sl38-fur)"/>
+    <path class="eg-goat-beard" d="M90 -78c0 10-4 20-10 24 0-8 0-16 2-24z"/>
+    <path class="eg-goat-ear" d="M66 -104c-12 0-20 4-24 10 10 2 18 0 26-4z"/>
+    <path class="eg-goat-horn eg-goat-horn-near" d="M78 -116c0-18-14-30-32-30 14 6 22 16 24 32z"/>
+    <circle class="eg-goat-eye" cx="84" cy="-102" r="3.6"/>
+    <path class="eg-goat-fez" d="M70 -126l-4-18c8-4 18-4 26 0l-4 18c-6 2-12 2-18 0z"/>
+  </g>
+</svg><span class="eg-word">edge<b>goat</b></span></a>
+    <a href="https://github.com/kwy404/edgegoat/blob/main/CHANGELOG.md" class="eg-ver" title="変更履歴">v1.1.1</a>
+    <nav class="eg-nav" aria-label="メイン"><a href="#try" class="eg-navlink">試す</a><a href="#catalog" class="eg-navlink">カタログ</a><a href="test-timezones-javascript.html" class="eg-navlink" aria-current="page">ガイド</a><a href="#quick-start" class="eg-navlink">クイックスタート</a></nav>
+    <div class="eg-top-end">
+      <button type="button" class="eg-searchbtn" data-open-palette aria-haspopup="dialog" aria-controls="palette"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-search"></use></svg><span class="eg-searchbtn-label">検索</span><span class="eg-kbd" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+      <div class="eg-lang" v-component="eg-menu">
+    <button type="button" class="eg-iconbtn eg-lang-btn" aria-haspopup="true" :aria-expanded="open ? 'true' : 'false'" aria-expanded="false" aria-controls="eg-lang-list" aria-label="言語: 日本語" @click="toggle()" @keydown="btnKeys($event)"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-lang"></use></svg><span class="eg-lang-code">JA</span><svg class="eg-ic eg-ic-xs" aria-hidden="true" focusable="false"><use href="#i-ui-down"></use></svg></button>
+    <ul id="eg-lang-list" class="eg-menu" role="menu" aria-label="言語" v-cloak v-show="open" @keydown="listKeys($event)"><li role="none"><a role="menuitem" href="../test-daylight-saving-time-jest.html" hreflang="en" lang="en" data-lang="en"><span class="eg-ic-xs" aria-hidden="true"></span>English</a></li><li role="none"><a role="menuitem" href="../pt/test-daylight-saving-time-jest.html" hreflang="pt-BR" lang="pt-BR" data-lang="pt"><span class="eg-ic-xs" aria-hidden="true"></span>Português</a></li><li role="none"><a role="menuitem" href="../es/test-daylight-saving-time-jest.html" hreflang="es" lang="es" data-lang="es"><span class="eg-ic-xs" aria-hidden="true"></span>Español</a></li><li role="none"><a role="menuitem" href="../ja/test-daylight-saving-time-jest.html" hreflang="ja" lang="ja" data-lang="ja" aria-current="true"><svg class="eg-ic eg-ic-xs" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg>日本語</a></li></ul>
+  </div>
+      <a href="https://github.com/kwy404/edgegoat" class="eg-iconbtn eg-hide-sm" aria-label="GitHub の edgegoat"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-github"></use></svg></a>
+      <button type="button" class="eg-iconbtn eg-theme" v-theme-toggle aria-label="ライトテーマとダークテーマを切り替える" title="ライト / ダークテーマ"><span class="eg-ti eg-ti-system"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-system"></use></svg></span><span class="eg-ti eg-ti-light"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-sun"></use></svg></span><span class="eg-ti eg-ti-dark"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-moon"></use></svg></span></button>
+      <details class="eg-burger"><summary class="eg-iconbtn" aria-label="メニュー"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-menu"></use></svg></summary><nav class="eg-burger-panel" aria-label="モバイル"><a href="#try" class="eg-navlink">試す</a><a href="#catalog" class="eg-navlink">カタログ</a><a href="test-timezones-javascript.html" class="eg-navlink" aria-current="page">ガイド</a><a href="#quick-start" class="eg-navlink">クイックスタート</a><a href="https://github.com/kwy404/edgegoat" class="eg-navlink">GitHub</a><a href="https://www.npmjs.com/package/edgegoat" class="eg-navlink">npm</a></nav></details>
+    </div>
+  </div>
+</header>
+<dialog id="palette" class="modal modal-top" aria-label="カタログを検索">
+  <div class="command-palette" data-m-command data-m-command-hotkey="mod+k" data-m-command-empty="その名前の演目はありません。別の言葉で試してください。">
+    <label class="command-palette-search"><input class="command-palette-input" placeholder="ジェネレーター、タグ、ガイドを検索" aria-label="ジェネレーター、タグ、ガイドを検索"></label>
+    <div class="command-palette-list">
+      <p class="command-palette-heading">ジェネレーター</p>
+      <a class="command-palette-item" href="?gen=dates#catalog" data-gen="dates" data-keywords="Dates generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg><span>dates()</span><span class="command-palette-shortcut">46</span></a>
+      <a class="command-palette-item" href="?gen=timeZones#catalog" data-gen="timeZones" data-keywords="Time zones generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-timeZones"></use></svg><span>timeZones()</span><span class="command-palette-shortcut">18</span></a>
+      <a class="command-palette-item" href="?gen=strings#catalog" data-gen="strings" data-keywords="Strings generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-strings"></use></svg><span>strings()</span><span class="command-palette-shortcut">49</span></a>
+      <a class="command-palette-item" href="?gen=numbers#catalog" data-gen="numbers" data-keywords="Numbers generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-numbers"></use></svg><span>numbers()</span><span class="command-palette-shortcut">26</span></a>
+      <a class="command-palette-item" href="?gen=numericStrings#catalog" data-gen="numericStrings" data-keywords="Numeric strings generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-numericStrings"></use></svg><span>numericStrings()</span><span class="command-palette-shortcut">17</span></a>
+      <a class="command-palette-item" href="?gen=bigints#catalog" data-gen="bigints" data-keywords="BigInts generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-bigints"></use></svg><span>bigints()</span><span class="command-palette-shortcut">8</span></a>
+      <a class="command-palette-item" href="?gen=urls#catalog" data-gen="urls" data-keywords="URLs generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-urls"></use></svg><span>urls()</span><span class="command-palette-shortcut">28</span></a>
+      <a class="command-palette-item" href="?gen=emails#catalog" data-gen="emails" data-keywords="Emails generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-emails"></use></svg><span>emails()</span><span class="command-palette-shortcut">26</span></a>
+      <a class="command-palette-item" href="?gen=paths#catalog" data-gen="paths" data-keywords="Paths generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-paths"></use></svg><span>paths()</span><span class="command-palette-shortcut">30</span></a>
+      <a class="command-palette-item" href="?gen=json#catalog" data-gen="json" data-keywords="JSON generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-json"></use></svg><span>json()</span><span class="command-palette-shortcut">22</span></a>
+      <a class="command-palette-item" href="?gen=arrays#catalog" data-gen="arrays" data-keywords="Arrays generator"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-arrays"></use></svg><span>arrays()</span><span class="command-palette-shortcut">14</span></a>
+      <p class="command-palette-heading">タグ</p>
+      <a class="command-palette-item" href="?tags=dst#catalog" data-tag="dst" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: dst</span><span class="command-palette-shortcut">26</span></a>
+      <a class="command-palette-item" href="?tags=year-boundary#catalog" data-tag="year-boundary" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: year-boundary</span><span class="command-palette-shortcut">7</span></a>
+      <a class="command-palette-item" href="?tags=surrogate#catalog" data-tag="surrogate" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: surrogate</span><span class="command-palette-shortcut">9</span></a>
+      <a class="command-palette-item" href="?tags=emoji#catalog" data-tag="emoji" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: emoji</span><span class="command-palette-shortcut">9</span></a>
+      <a class="command-palette-item" href="?tags=normalization#catalog" data-tag="normalization" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: normalization</span><span class="command-palette-shortcut">7</span></a>
+      <a class="command-palette-item" href="?tags=bidi#catalog" data-tag="bidi" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: bidi</span><span class="command-palette-shortcut">3</span></a>
+      <a class="command-palette-item" href="?tags=sign#catalog" data-tag="sign" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: sign</span><span class="command-palette-shortcut">7</span></a>
+      <a class="command-palette-item" href="?tags=nan#catalog" data-tag="nan" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: nan</span><span class="command-palette-shortcut">4</span></a>
+      <a class="command-palette-item" href="?tags=precision#catalog" data-tag="precision" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: precision</span><span class="command-palette-shortcut">8</span></a>
+      <a class="command-palette-item" href="?tags=traversal#catalog" data-tag="traversal" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: traversal</span><span class="command-palette-shortcut">3</span></a>
+      <a class="command-palette-item" href="?tags=windows#catalog" data-tag="windows" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: windows</span><span class="command-palette-shortcut">20</span></a>
+      <a class="command-palette-item" href="?tags=security#catalog" data-tag="security" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: security</span><span class="command-palette-shortcut">17</span></a>
+      <a class="command-palette-item" href="?tags=invalid#catalog" data-tag="invalid" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: invalid</span><span class="command-palette-shortcut">27</span></a>
+      <a class="command-palette-item" href="?tags=sparse#catalog" data-tag="sparse" data-keywords="tag filter"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-tag"></use></svg><span>タグ: sparse</span><span class="command-palette-shortcut">3</span></a>
+      <p class="command-palette-heading">ガイド</p>
+      <a class="command-palette-item" href="test-timezones-javascript.html" data-keywords="guide JavaScript タイムゾーン テスト タイムゾーン 別 テスト JavaScript Date Intl.DateTimeFormat 日付 ユニットテスト"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>タイムゾーンをテストする</span></a>
+      <a class="command-palette-item" href="test-daylight-saving-time-jest.html" data-keywords="guide JavaScript 夏時間 夏時間 テスト サマータイム 日付 バグ Jest Vitest JavaScript Date"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>夏時間をテストする</span></a>
+      <a class="command-palette-item" href="unicode-test-strings.html" data-keywords="guide JavaScript Unicode UTF-16 サロゲートペア サロゲートペア 文字化け JavaScript 文字列 長さ 絵文字 途中で切れる"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>Unicode文字列</span></a>
+      <a class="command-palette-item" href="javascript-number-edge-cases.html" data-keywords="guide JavaScript 数値 エッジケース IEEE 754 NaN 判定 負のゼロ 浮動小数点 誤差"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-book"></use></svg><span>数値</span></a>
+      <p class="command-palette-heading">リンク</p>
+      <a class="command-palette-item" href="https://github.com/kwy404/edgegoat" data-keywords="source code repository"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-github"></use></svg><span>GitHub リポジトリ</span></a>
+      <a class="command-palette-item" href="https://www.npmjs.com/package/edgegoat" data-keywords="package install"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-package"></use></svg><span>npm の edgegoat</span></a>
+      <a class="command-palette-item" href="../catalog.json" data-keywords="data download export"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-json"></use></svg><span>catalog.json</span></a>
+      <a class="command-palette-item" href="https://github.com/kwy404/edgegoat/blob/main/CHANGELOG.md" data-keywords="releases versions"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-steps"></use></svg><span>変更履歴</span></a>
+      <button type="button" class="command-palette-item" data-action="theme" data-keywords="dark light mode appearance"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-moon"></use></svg><span>カラーテーマを切り替える</span></button>
+    </div>
+    <div class="command-palette-footer"><span><kbd>Up</kbd> <kbd>Down</kbd> で移動</span><span><kbd>Enter</kbd> で開く</span><span><kbd>Esc</kbd> で閉じる</span></div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label="検索を閉じる">閉じる</button></form>
+</dialog>
+<main id="main">
+
+<div class="eg-gtabs"><div class="eg-wrap">
+    <nav class="eg-gtabs-cat" aria-label="ガイドのカテゴリ"><a href="./#catalog"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-all"></use></svg>カタログ</a><a href="test-timezones-javascript.html" aria-current="page"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg>時間<span class="eg-gtabs-n">2</span></a><a href="unicode-test-strings.html"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-strings"></use></svg>Unicode<span class="eg-gtabs-n">1</span></a><a href="javascript-number-edge-cases.html"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-numbers"></use></svg>数値<span class="eg-gtabs-n">1</span></a></nav>
+    <nav class="eg-gtabs-sub" aria-label="時間のガイド"><a href="test-timezones-javascript.html">タイムゾーン</a><a href="test-daylight-saving-time-jest.html" aria-current="page">夏時間</a></nav>
+  </div></div>
+<div class="eg-wrap eg-guide">
+  <header class="eg-guide-head">
+    <nav aria-label="パンくずリスト"><ol class="eg-crumbs"><li><a href="./">edgegoat</a></li><li><a href="test-timezones-javascript.html">時間</a></li><li><span aria-current="page">夏時間</span></li></ol></nav>
+    <h1>夏時間をテストする</h1>
+    <p class="eg-lede" v-pre>年に2回、現地の1日が23時間または25時間になり、時計の時刻が飛ばされたり繰り返されたりします。1日を86,400,000ミリ秒として扱うコードは、1時間ずれてしまいます。</p>
+    <ul class="eg-gstats">
+      <li><span>ケース</span><b>16</b><small>dates()</small></li>
+      <li><span>読む時間</span><b>4 分</b><small>5 セクション</small></li>
+      <li><span>更新</span><b>2026-12-04</b><small>edgegoat 1.1.1</small></li>
+    </ul>
+  </header>
+  <div class="eg-guide-grid">
+    <article class="eg-article">
+      <section id="1-24-1" class="eg-card" aria-labelledby="1-24-1-h"><h2 id="1-24-1-h">バグ: 1日はいつも24時間とは限らない</h2>
+<p>2026-03-08のニューヨークでは、時計が02:00から03:00に進みます。この現地の1日は23時間です。2026-11-01には02:00から01:00に戻るため、01:30が2回現れ、1日は25時間になります。リマインダー、繰り返しイベント、「明日の同じ時刻」、日付ピッカーはここで壊れます。</p>
+<p>さらに変わったタイムゾーンもあります。Australia/Lord_Howeは30分ずれ、America/Sao_Paulo はかつて午前0時に切り替わっていたため、2018-11-04には現地の午前0時が存在せず、<code>new Date(2018, 10, 4)</code> は01:00を返します。</p>
+</section>
+      <section id="s-2" class="eg-card" aria-labelledby="s-2-h"><h2 id="s-2-h">失敗する素朴な実装</h2>
+<div class="ed" data-lang="js"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="js" aria-hidden="true">JS</span><span class="ed-title">example.js</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-1" v-copy-label="コピーしました" aria-label="example.js のコードをコピー"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>コピー</span></button></div><pre id="code-1" v-pre aria-label="example.js のコード" class="shiki numbered shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// Same time tomorrow, or so it seems.</span></span>
+<span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">function</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> addDays</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">date</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">days</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">  return</span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6"> new</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> Date</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">date</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">getTime</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">() + </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">days</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> * </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">24</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> * </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">60</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> * </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">60</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> * </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">1000</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">}</span></span></code></pre></div><!--/ed-->
+</section>
+      <section id="edgegoat-3" class="eg-card" aria-labelledby="edgegoat-3-h"><h2 id="edgegoat-3-h">このバグを見つけるedgegoatのテスト</h2>
+<p><code>dates({ tags: ['dst'] })</code> は、タイムゾーンごとに、夏時間開始の直前の瞬間、開始の直後の瞬間、終了時に繰り返される時刻の2回分を返します。各ケースには <code>zone</code> が含まれます。</p>
+<div class="ed" data-lang="js"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="js" aria-hidden="true">JS</span><span class="ed-title">example.test.js</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-2" v-copy-label="コピーしました" aria-label="example.test.js のコードをコピー"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>コピー</span></button></div><pre id="code-2" v-pre aria-label="example.test.js のコード" class="shiki numbered shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">dates</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">withTimeZone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } = </span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">require</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'edgegoat'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">describe</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'addDays keeps the wall clock time'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, () </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">  test</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">each</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">dates</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">tags:</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> [</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'dst'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">] }))(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'$label'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, ({ </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">zone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">    withTimeZone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">zone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, () </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">      const</span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF"> next</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">addDays</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">1</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">      expect</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">next</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">getHours</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(), </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">next</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">getMinutes</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">()]).</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">toEqual</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">getHours</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(), </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">getMinutes</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">()]);</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">    });</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">  });</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">});</span></span></code></pre></div><!--/ed-->
+<div class="callout callout-danger"><p class="callout-title">失敗するケース</p><p>次の24時間が切り替えをまたぐすべてのケース。たとえば "America/New_York 2026: 1 ms before spring forward"（01:59が02:59になる）や "fall back, first 01:30"（01:30が00:30になる）です。</p></div>
+<p>修正方法は、カレンダー上の日付を動かし、時計の時刻の解決はエンジンに任せることです。</p>
+<div class="ed" data-lang="js"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="js" aria-hidden="true">JS</span><span class="ed-title">example.js</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-3" v-copy-label="コピーしました" aria-label="example.js のコードをコピー"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>コピー</span></button></div><pre id="code-3" v-pre aria-label="example.js のコード" class="shiki numbered shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">function</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> addDays</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">date</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">days</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">  const</span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF"> d</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> Date</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">date</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">  d</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">setDate</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">d</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">getDate</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">() + </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">days</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">  return</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE"> d</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">}</span></span></code></pre></div><!--/ed-->
+</section>
+      <section id="jest-4" class="eg-card" aria-labelledby="jest-4-h"><h2 id="jest-4-h">Jestの実行全体でタイムゾーンを設定する</h2>
+<div class="ed" data-lang="sh"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="sh" aria-hidden="true">&gt;_</span><span class="ed-title">ターミナル</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-4" v-copy-label="コピーしました" aria-label="ターミナル のコードをコピー"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>コピー</span></button></div><pre id="code-4" v-pre aria-label="ターミナル のコード" class="shiki shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">TZ</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">=</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">America/New_York</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> npx</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> jest</span></span></code></pre></div><!--/ed-->
+<p>または、グローバルのセットアップファイルで一度だけ設定すれば、すべてのワーカーに引き継がれます。</p>
+<div class="ed" data-lang="js"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="js" aria-hidden="true">JS</span><span class="ed-title">example.js</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-5" v-copy-label="コピーしました" aria-label="example.js のコードをコピー"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>コピー</span></button></div><pre id="code-5" v-pre aria-label="example.js のコード" class="shiki numbered shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// jest.config.js</span></span>
+<span class="line"><span style="--shiki-light:#267F99;--shiki-dark:#4EC9B0">module</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#267F99;--shiki-dark:#4EC9B0">exports</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = { </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">globalSetup:</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178"> './jest.global-setup.js'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#008000;--shiki-dark:#6A9955">// jest.global-setup.js</span></span>
+<span class="line"><span style="--shiki-light:#267F99;--shiki-dark:#4EC9B0">module</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#267F99;--shiki-dark:#4EC9B0">exports</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">async</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> () </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">  process</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">env</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">TZ</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'America/New_York'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">};</span></span></code></pre></div><!--/ed-->
+</section>
+      <section id="s-5" class="eg-card" aria-labelledby="s-5-h"><h2 id="s-5-h">夏時間の切り替え時に現在日時をモックする</h2>
+<p>「現在時刻」を読むコードをテストするには、夏時間の切り替えの瞬間に時計を固定します。<code>withFrozenTime</code> はフェイクタイマーを必要とせず、<code>withTimeZone</code> の内側にネストできます。</p>
+<div class="ed" data-lang="js"><div class="ed-bar"><span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ed-tab"><span class="ed-file" data-lang="js" aria-hidden="true">JS</span><span class="ed-title">example.test.js</span></span><button type="button" class="eg-copy ed-copy" v-cloak v-copy-from="#code-6" v-copy-label="コピーしました" aria-label="example.test.js のコードをコピー"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-copy"></use></svg><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-check"></use></svg><span>コピー</span></button></div><pre id="code-6" v-pre aria-label="example.test.js のコード" class="shiki numbered shiki-themes light-plus dark-plus" style="--shiki-light:#000000;--shiki-dark:#D4D4D4;--shiki-light-bg:#FFFFFF;--shiki-dark-bg:#1E1E1E" tabindex="0"><code><span class="line"><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">dates</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">withFrozenTime</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">withTimeZone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } = </span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">require</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'edgegoat'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#AF00DB;--shiki-dark:#C586C0">for</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">label</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#0070C1;--shiki-dark:#4FC1FF">zone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">of</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA"> dates</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">tags:</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> [</span><span style="--shiki-light:#A31515;--shiki-dark:#CE9178">'overlap'</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">] })) {</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">  test</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">label</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, () </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">    withTimeZone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">zone</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, () </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">      withFrozenTime</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#001080;--shiki-dark:#9CDCFE">value</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">, () </span><span style="--shiki-light:#0000FF;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">        expect</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">minutesUntilMidnight</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">()).</span><span style="--shiki-light:#795E26;--shiki-dark:#DCDCAA">toBeGreaterThan</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#098658;--shiki-dark:#B5CEA8">0</span><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">      }),</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">    );</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">  });</span></span>
+<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">}</span></span></code></pre></div><!--/ed-->
+<p>Jest標準のフェイクタイマーを使う場合は、<code>jest.useFakeTimers({ now: value })</code> が同等です。</p>
+</section>
+      <section id="faq" class="eg-card" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
+        <div class="eg-faq" v-pre>
+    <details class="eg-faq-item" name="faq" open><summary><span class="eg-faq-n" aria-hidden="true">01</span><span class="eg-faq-q">Jestで夏時間の切り替え時に日付をモックするには？</span><svg class="eg-ic eg-faq-ic" aria-hidden="true" focusable="false"><use href="#i-ui-plus"></use></svg></summary><div class="eg-faq-a"><p><code>jest.useFakeTimers({ now: date })</code> を使うか、edgegoatの <code>withFrozenTime(date, fn)</code> を使います。後者は <code>Date</code> だけを置き換え、タイマーには触れません。<code>withTimeZone()</code> と組み合わせれば、タイムゾーンも制御できます。</p></div></details>
+    <details class="eg-faq-item" name="faq"><summary><span class="eg-faq-n" aria-hidden="true">02</span><span class="eg-faq-q">夏時間の瞬間はハードコードされていますか？</span><svg class="eg-ic eg-faq-ic" aria-hidden="true" focusable="false"><use href="#i-ui-plus"></use></svg></summary><div class="eg-faq-a"><p>いいえ。edgegoatは <code>Intl.DateTimeFormat</code> でUTCオフセットを走査し、各切り替えを二分探索で分単位まで絞り込むため、ランタイムのtzデータベースと一致します。テストスイートでは、すべてのケースが実際の切り替えであることを検証しています。</p></div></details>
+    <details class="eg-faq-item" name="faq"><summary><span class="eg-faq-n" aria-hidden="true">03</span><span class="eg-faq-q">夏時間のルールが特殊なタイムゾーンはどれですか？</span><svg class="eg-ic eg-faq-ic" aria-hidden="true" focusable="false"><use href="#i-ui-plus"></use></svg></summary><div class="eg-faq-a"><p>Australia/Lord_Howeは30分、Antarctica/Trollは2時間ずれます。America/Sao_Paulo は2019年まで午前0時に切り替わっていました。また、tzデータベースはEurope/Dublinを負の夏時間差でモデル化しています。</p></div></details>
+  </div>
+      </section>
+    </article>
+    <aside class="eg-guide-side" aria-label="関連ケースと目次">
+      <div class="eg-side-card">
+        <div class="eg-side-head"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg></span><div><p class="eg-side-kicker">プログラムより</p><p class="eg-side-title">このガイドの 16 件のケース</p></div></div>
+        <ul class="eg-specs">
+          <li><a href="./?case=dates-25#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/New_York 2026: 1 ms before spring forward (2026-03-08 01:59 local)</span><code v-pre>2026-03-08T06:59:59.999Z</code></a></li>
+          <li><a href="./?case=dates-26#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/New_York 2026: spring forward (2026-03-08 03:00 local)</span><code v-pre>2026-03-08T07:00:00.000Z</code></a></li>
+          <li><a href="./?case=dates-27#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/New_York 2026: fall back, first 01:30 (2026-11-01)</span><code v-pre>2026-11-01T05:30:00.000Z</code></a></li>
+          <li><a href="./?case=dates-28#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/New_York 2026: fall back, second 01:30 (2026-11-01)</span><code v-pre>2026-11-01T06:30:00.000Z</code></a></li>
+          <li><a href="./?case=dates-30#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/Sao_Paulo 2018: fall back, first 23:30 (2018-02-17)</span><code v-pre>2018-02-18T01:30:00.000Z</code></a></li>
+          <li><a href="./?case=dates-31#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/Sao_Paulo 2018: fall back, second 23:30 (2018-02-17)</span><code v-pre>2018-02-18T02:30:00.000Z</code></a></li>
+          <li><a href="./?case=dates-32#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/Sao_Paulo 2018: 1 ms before spring forward (2018-11-03 23:59 local)</span><code v-pre>2018-11-04T02:59:59.999Z</code></a></li>
+          <li><a href="./?case=dates-33#catalog" class="eg-spec"><span class="eg-spec-label" v-pre>America/Sao_Paulo 2018: spring forward (2018-11-04 01:00 local)</span><code v-pre>2018-11-04T03:00:00.000Z</code></a></li>
+        </ul>
+        <a href="./?gen=dates&amp;tags=dst#catalog" class="eg-btn eg-btn-primary eg-btn-block">カタログで開く <svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-ui-arrow"></use></svg></a>
+      </div>
+      <nav class="eg-side-card eg-toc" aria-labelledby="toc-h">
+        <p id="toc-h" class="eg-toc-title">このページの内容</p>
+        <ul><li><a href="#1-24-1">バグ: 1日はいつも24時間とは限らない</a></li><li><a href="#s-2">失敗する素朴な実装</a></li><li><a href="#edgegoat-3">このバグを見つけるedgegoatのテスト</a></li><li><a href="#jest-4">Jestの実行全体でタイムゾーンを設定する</a></li><li><a href="#s-5">夏時間の切り替え時に現在日時をモックする</a></li><li><a href="#faq">FAQ</a></li></ul>
+      </nav>
+    </aside>
+  </div>
+  <section class="eg-more-guides" aria-labelledby="more-h">
+    <h2 id="more-h">ほかのガイド</h2>
+    <ul class="eg-posters eg-posters-sm">
+      <li><a href="test-timezones-javascript.html" class="eg-poster eg-poster-sm"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-dates"></use></svg></span><span class="eg-poster-cat">時間</span><strong>タイムゾーンをテストする</strong></a></li>
+      <li><a href="unicode-test-strings.html" class="eg-poster eg-poster-sm"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-strings"></use></svg></span><span class="eg-poster-cat">Unicode</span><strong>Unicode文字列</strong></a></li>
+      <li><a href="javascript-number-edge-cases.html" class="eg-poster eg-poster-sm"><span class="eg-burst" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M98.0 50.0L88.6 60.4L91.6 74.0L78.3 78.3L74.0 91.6L60.4 88.6L50.0 98.0L39.6 88.6L26.0 91.6L21.7 78.3L8.4 74.0L11.4 60.4L2.0 50.0L11.4 39.6L8.4 26.0L21.7 21.7L26.0 8.4L39.6 11.4L50.0 2.0L60.4 11.4L74.0 8.4L78.3 21.7L91.6 26.0L88.6 39.6z" class="eg-burst-shape"/><circle cx="50" cy="50" r="33" class="eg-burst-in"/></svg><svg class="eg-ic eg-burst-ic" aria-hidden="true" focusable="false"><use href="#i-numbers"></use></svg></span><span class="eg-poster-cat">数値</span><strong>数値</strong></a></li>
+    </ul>
+  </section>
+</div>
+</main>
+<footer class="eg-foot">
+  <div class="eg-foot-scallop" aria-hidden="true"></div>
+  <div class="eg-wrap eg-foot-grid">
+    <div class="eg-foot-brand">
+      <a href="./" class="eg-brand"><svg class="eg-seal" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="sl44-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-fur-hi)"/><stop offset="1" stop-color="var(--c-fur-lo)"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="48" class="eg-seal-disc"/>
+  <circle cx="50" cy="50" r="36" class="eg-seal-in"/>
+  <circle cx="93" cy="50" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="87.23909236273087" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="87.23909236273086" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="50" cy="93" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.50000000000001" cy="87.23909236273087" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="12.760907637269135" cy="71.5" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="7" cy="50.00000000000001" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="12.760907637269128" cy="28.50000000000001" r="4.2" class="eg-seal-bulb" style="--b:3"/><circle cx="28.499999999999982" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:0"/><circle cx="49.99999999999999" cy="7" r="4.2" class="eg-seal-bulb" style="--b:1"/><circle cx="71.5" cy="12.760907637269142" r="4.2" class="eg-seal-bulb" style="--b:2"/><circle cx="87.23909236273084" cy="28.499999999999982" r="4.2" class="eg-seal-bulb" style="--b:3"/>
+  <g transform="translate(-11 134) scale(.8)">
+    <path class="eg-goat-neck" d="M38 -82c6-16 16-26 28-30l14 20c-8 6-14 16-18 30z" fill="url(#sl44-fur)"/>
+    <path class="eg-goat-head" d="M62 -116c10-6 24-4 32 4l20 22c4 6 0 12-8 12h-18c-12 0-22-6-28-16-6-10-6-18 2-22z" fill="url(#sl44-fur)"/>
+    <path class="eg-goat-beard" d="M90 -78c0 10-4 20-10 24 0-8 0-16 2-24z"/>
+    <path class="eg-goat-ear" d="M66 -104c-12 0-20 4-24 10 10 2 18 0 26-4z"/>
+    <path class="eg-goat-horn eg-goat-horn-near" d="M78 -116c0-18-14-30-32-30 14 6 22 16 24 32z"/>
+    <circle class="eg-goat-eye" cx="84" cy="-102" r="3.6"/>
+    <path class="eg-goat-fez" d="M70 -126l-4-18c8-4 18-4 26 0l-4 18c-6 2-12 2-18 0z"/>
+  </g>
+</svg><span class="eg-word">edge<b>goat</b></span></a>
+      <p>コードを壊す入力を、そのままテストへ。284 件のケース、依存ゼロ、MIT ライセンス。</p>
+      <p class="eg-made">作者 <a href="https://github.com/kwy404" rel="me noopener">Alexandre Kohler</a> <span class="eg-social"><a href="https://github.com/kwy404" rel="me noopener" aria-label="GitHub の Alexandre Kohler"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-github"></use></svg></a><a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener" aria-label="LinkedIn の Alexandre Kohler"><svg class="eg-ic" aria-hidden="true" focusable="false"><use href="#i-brand-linkedin"></use></svg></a></span></p>
+      <p class="eg-built"><a href="https://github.com/kwy404/monsoon">Monsoon</a>、<a href="https://github.com/kwy404/Voodoo.js">Voodoo.js</a>、<a href="https://github.com/kwy404/glyphfox">glyphfox</a> で構築。</p>
+    </div>
+    <nav aria-label="ガイド">
+      <p class="eg-foot-title">ガイド</p>
+      <ul><li><a href="test-timezones-javascript.html">タイムゾーン</a></li><li><a href="test-daylight-saving-time-jest.html">夏時間</a></li><li><a href="unicode-test-strings.html">Unicode文字列</a></li><li><a href="javascript-number-edge-cases.html">数値</a></li></ul>
+    </nav>
+    <nav aria-label="edgegoat">
+      <p class="eg-foot-title">edgegoat</p>
+      <ul>
+        <li><a href="#catalog">ケースカタログ</a></li>
+        <li><a href="../catalog.json">catalog.json</a></li>
+        <li><a href="https://github.com/kwy404/edgegoat">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/edgegoat">npm</a></li>
+        <li><a href="https://github.com/kwy404/edgegoat/blob/main/CHANGELOG.md">変更履歴</a></li>
+        <li><a href="https://github.com/kwy404/edgegoat/blob/main/CONTRIBUTING.md">コントリビュート</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="kwy404 のほかのプロジェクト" class="eg-foot-more">
+      <p class="eg-foot-title">kwy404 のほかのプロジェクト</p>
+      <ul><li><a href="https://kwy404.github.io/monsoon/">Monsoon</a><span>CDN から使えるユーティリティファーストの CSS。ビルド不要で、1 色からテーマ全体を生成。</span></li><li><a href="https://kwy404.github.io/Voodoo.js/">Voodoo.js</a><span>HTML ファーストの JavaScript フレームワーク。素の HTML ファイルでリアクティブなディレクティブと JSX が使えます。</span></li><li><a href="https://kwy404.github.io/glyphfox/">glyphfox</a><span>24 グリッドで作られた、可変でモーフィングできるオープンソースのアイコン。どのフレームワークでも使えます。</span></li><li><a href="https://kwy404.github.io/breakhound/">breakhound</a><span>テストを書かなくても、あらゆる JavaScript / TypeScript ライブラリのバグを自動で見つけます。</span></li><li><a href="https://kwy404.github.io/vueleap/">vueleap</a><span>コマンド 1 つで Vue 2 から Vue 3 へ移行。必要な @vue/compat のフラグも正確に示します。</span></li><li><a href="https://kwy404.github.io/graphemely/">graphemely</a><span>絵文字を含む文字列を、書記素クラスターごとに安全に切り詰め、分割し、数えます。</span></li><li><a href="https://kwy404.github.io/numberparrot/">numberparrot</a><span>ロケールごとに書式化された数値や通貨の文字列を、本物の数値に戻します。どのロケールにも対応。</span></li><li><a href="https://kwy404.github.io/cookieowl/">cookieowl</a><span>LGPD と GDPR に対応した無料の Cookie 同意バナー。同意の前にトラッカーを本当にブロックします。</span></li><li><a href="https://kwy404.github.io/installkite/">installkite</a><span>コマンド 1 つで、どんなウェブサイトもインストール可能でオフライン対応に。</span></li><li><a href="https://kwy404.github.io/a11ymedic/">a11ymedic</a><span>すべての問題を説明し、正確な修正方法まで示すアクセシビリティチェッカー。</span></li><li><a href="https://kwy404.github.io/fontsketch/">fontsketch</a><span>あなたの手書き文字をフォントに。ブラウザー上で無料。</span></li><li><a href="https://kwy404.github.io/kastor/">kastor</a><span>PostgreSQL、MySQL、SQLite、SQL Server、Oracle、MongoDB などに対応する TypeScript ORM。</span></li></ul>
+    </nav>
+  </div>
+  <div class="eg-wrap eg-foot-bottom"><p>MIT ライセンス。ヤギのレッジが縁を歩くので、あなたのコードは縁から落ちません。</p><p><a href="../sitemap.xml">サイトマップ</a></p></div>
+</footer>
+</body>
+</html>

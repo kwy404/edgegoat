@@ -6,7 +6,9 @@
 // Messages in:  { id, type: 'detect', text }
 //               { id, type: 'cases', gen, options }
 //               { id, type: 'run', gen, options, src }
-// Messages out: { id, ok: true, ... } or { id, ok: false, error }
+// Messages out: { id, ok: true, ... } or { id, ok: false, code, error }
+// Notes and errors are codes (oddNaN, parse, ...) so the page can show them
+// in its own language; error keeps the engine's message as detail.
 import * as edge from './edgegoat.js';
 
 const BS = String.fromCharCode(92);
@@ -82,19 +84,11 @@ function interpret(text) {
   return text;
 }
 
-const KIND = {
-  dates: 'a date',
-  timeZones: 'an IANA time zone',
-  strings: 'text',
-  numbers: 'a number',
-  numericStrings: 'a number written as text',
-  bigints: 'a BigInt',
-  urls: 'a URL',
-  emails: 'an email address',
-  paths: 'a file path',
-  json: 'JSON text',
-  arrays: 'an array',
-};
+function fail(code, detail) {
+  const error = new Error(detail || code);
+  error.code = code;
+  return error;
+}
 
 function cleanOptions(gen, options) {
   const out = {};
@@ -108,18 +102,19 @@ function cleanOptions(gen, options) {
 
 function generate(gen, options) {
   const fn = edge[gen];
-  if (typeof fn !== 'function') throw new Error('Unknown generator ' + gen);
+  if (typeof fn !== 'function') throw fail('unknown', gen);
   return fn(cleanOptions(gen, options));
 }
 
 // Signs that a function returned something it probably should not have.
 function oddity(out) {
-  if (typeof out === 'number' && Number.isNaN(out)) return 'returned NaN';
-  if (out instanceof Date && Number.isNaN(out.getTime())) return 'returned an Invalid Date';
-  if (out === undefined) return 'returned undefined';
+  if (typeof out === 'number' && Number.isNaN(out)) return 'oddNaN';
+  if (out instanceof Date && Number.isNaN(out.getTime())) return 'oddInvalid';
+  if (out === undefined) return 'oddUndefined';
   if (typeof out === 'string') {
-    if (typeof out.isWellFormed === 'function' && !out.isWellFormed()) return 'returned half an emoji (a lone surrogate)';
-    if (/\b(?:NaN|undefined|Invalid Date)\b|\bInfinity\b|\[object Object\]/.test(out)) return 'the text contains ' + /\b(NaN|undefined|Invalid Date|Infinity)\b|\[object Object\]/.exec(out)[0];
+    if (typeof out.isWellFormed === 'function' && !out.isWellFormed()) return 'oddSurrogate';
+    const word = /\b(NaN|undefined|Invalid Date|Infinity)\b|\[object Object\]/.exec(out);
+    if (word) return 'oddText:' + word[0];
   }
   return '';
 }
@@ -129,9 +124,9 @@ function run(gen, options, src) {
   try {
     fn = new Function('"use strict"; return (' + src + '\n);')();
   } catch (error) {
-    throw new Error('Your code does not parse: ' + error.message);
+    throw fail('parse', error.message);
   }
-  if (typeof fn !== 'function') throw new Error('Write a function, for example (value) => value.trim()');
+  if (typeof fn !== 'function') throw fail('notFn');
   return generate(gen, options).map((c) => {
     try {
       const out = fn(c.value);
@@ -150,7 +145,7 @@ self.onmessage = (event) => {
     if (msg.type === 'detect') {
       const sample = interpret(String(msg.text || ''));
       const gen = sample === undefined ? '' : edge.generatorFor(sample) || '';
-      self.postMessage({ id: msg.id, ok: true, gen, kind: gen ? KIND[gen] : '' });
+      self.postMessage({ id: msg.id, ok: true, gen });
     } else if (msg.type === 'cases') {
       const cases = generate(msg.gen, msg.options).map((c) => ({
         label: c.label,
@@ -164,6 +159,6 @@ self.onmessage = (event) => {
       self.postMessage({ id: msg.id, ok: true, results: run(msg.gen, msg.options, String(msg.src || '')) });
     }
   } catch (error) {
-    self.postMessage({ id: msg.id, ok: false, error: error instanceof Error ? error.message : String(error) });
+    self.postMessage({ id: msg.id, ok: false, code: (error && error.code) || '', error: error instanceof Error ? error.message : String(error) });
   }
 };
