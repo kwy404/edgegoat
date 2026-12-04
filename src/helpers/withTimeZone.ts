@@ -1,4 +1,4 @@
-import { assertZone, offsetMinutes } from '../internal/tz';
+import { offsetMinutes, zoneName } from '../internal/tz';
 
 interface NodeLikeProcess {
   env: Record<string, string | undefined>;
@@ -50,7 +50,7 @@ function setZone(proc: NodeLikeProcess, zone: string | undefined, systemZone: st
  *   expect(new Date('2026-01-01T00:00:00Z').getTimezoneOffset()).toBe(-345);
  * });
  */
-export function withTimeZone<T>(zone: string, fn: () => T): T {
+export function withTimeZone<T>(name: string, fn: () => T): T {
   const proc = nodeProcess();
   if (!proc) {
     throw new Error(
@@ -58,7 +58,7 @@ export function withTimeZone<T>(zone: string, fn: () => T): T {
         'Start the browser or test runner with the zone instead (for example TZ=Asia/Kathmandu, or the timezoneId option in Playwright).',
     );
   }
-  assertZone(zone);
+  const zone = zoneName(name);
 
   const previous = proc.env.TZ;
   const systemZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;

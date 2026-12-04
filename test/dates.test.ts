@@ -207,3 +207,19 @@ describe('dates() options', () => {
     expect(() => dates({ zone: 'Mars/Olympus_Mons' })).toThrow(/unknown time zone "Mars\/Olympus_Mons"/);
   });
 });
+
+describe('dates() options validation', () => {
+  test.each([['2027'], [2026.5], [Number.NaN], [50], [10_000]])('rejects year %s with a RangeError', (year) => {
+    expect(() => dates({ year: year as number })).toThrow(/whole number from 100 to 9999/);
+  });
+
+  test('accepts a zone written in any letter case and labels it with the tz database spelling', () => {
+    const lower = dates({ zone: 'europe/berlin', year: 2026, tags: ['dst'] });
+    expect(lower.length).toBeGreaterThan(0);
+    for (const c of lower) {
+      expect(c.zone).toBe('Europe/Berlin');
+      expect(c.label.startsWith('Europe/Berlin')).toBe(true);
+    }
+    expect(lower.map((c) => c.label)).toEqual(dates({ zone: 'Europe/Berlin', year: 2026, tags: ['dst'] }).map((c) => c.label));
+  });
+});

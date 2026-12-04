@@ -1,7 +1,7 @@
 import type { DateCase, DateOptions } from '../types';
 import { filter } from '../internal/build';
 import {
-  assertZone,
+  zoneName,
   findTransitions,
   formatOffset,
   formatWall,
@@ -280,6 +280,17 @@ function zoneCases(zone: string, year: number): DateCase[] {
   return out;
 }
 
+/** Years `dates()` can scan. Date.UTC maps 0 to 99 to 1900 to 1999, so those are out. */
+const MIN_YEAR = 100;
+const MAX_YEAR = 9999;
+
+function assertYear(year: unknown): void {
+  if (typeof year !== 'number' || !Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
+    const shown = typeof year === 'string' ? `"${year}" (a string)` : String(year);
+    throw new RangeError(`edgegoat: dates() needs year to be a whole number from ${MIN_YEAR} to ${MAX_YEAR}, such as 2027. Got ${shown}.`);
+  }
+}
+
 /**
  * Date edge cases: DST gaps and overlaps computed from `Intl` for several
  * zones, year boundaries, leap days, the epoch, dates before 1970 with
@@ -294,8 +305,9 @@ function zoneCases(zone: string, year: number): DateCase[] {
 export function dates(options: DateOptions = {}): DateCase[] {
   const zones = options.zone === undefined ? DEFAULT_DATE_ZONES : typeof options.zone === 'string' ? [options.zone] : options.zone;
   const cases = genericCases();
-  for (const zone of zones) {
-    assertZone(zone);
+  if (options.year !== undefined) assertYear(options.year);
+  for (const name of zones) {
+    const zone = zoneName(name);
     const year = options.year ?? HISTORICAL_YEAR[zone] ?? DEFAULT_YEAR;
     cases.push(...zoneCases(zone, year));
   }

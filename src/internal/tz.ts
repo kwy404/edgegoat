@@ -29,11 +29,38 @@ function formatter(zone: string): Intl.DateTimeFormat {
 
 /** Throws a readable error when `zone` is not a time zone the engine knows. */
 export function assertZone(zone: string): void {
+  zoneName(zone);
+}
+
+/**
+ * The zone name with the spelling the tz database uses. `Intl` accepts any
+ * letter case ("europe/berlin"), but the TZ environment variable does not, so
+ * names written in another case are normalized before they reach labels or
+ * `process.env.TZ`. Names written the usual way are kept as they are.
+ */
+export function zoneName(zone: string): string {
+  let resolved: string;
   try {
-    formatter(zone);
+    resolved = formatter(zone).resolvedOptions().timeZone;
   } catch {
-    throw new RangeError(`edgegoat: unknown time zone "${zone}". Use an IANA name such as "America/New_York".`);
+    throw new RangeError(`edgegoat: unknown time zone "${String(zone)}". Use an IANA name such as "America/New_York".`);
   }
+  // Written the usual way (every part starts with a capital): keep it.
+  if (zone.split('/').every((part) => /^[A-Z]/.test(part))) return zone;
+  const lower = zone.toLowerCase();
+  return knownZones().get(lower) ?? resolved;
+}
+
+let zonesByLowerCase: Map<string, string> | undefined;
+
+/** Zone names the engine lists, keyed by their lower case form. */
+function knownZones(): Map<string, string> {
+  if (!zonesByLowerCase) {
+    zonesByLowerCase = new Map();
+    const list = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
+    for (const name of list) zonesByLowerCase.set(name.toLowerCase(), name);
+  }
+  return zonesByLowerCase;
 }
 
 /** Wall clock fields of instant `ms` in `zone`, as a UTC timestamp of the same fields. */

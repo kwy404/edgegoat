@@ -240,3 +240,10 @@ describe('assertNoThrow()', () => {
     expect(caught!.failures).toHaveLength(2);
   });
 });
+
+describe('withTimeZone() zone spelling', () => {
+  test('applies a zone written in lower case', () => {
+    const JAN = new Date(Date.UTC(2026, 0, 15));
+    expect(withTimeZone('asia/kathmandu', () => JAN.getTimezoneOffset())).toBe(-345);
+  });
+});

@@ -44,7 +44,8 @@ export interface DateOptions extends CaseOptions {
   readonly zone?: string | readonly string[];
   /**
    * Year used for DST transitions and year boundaries. Defaults to 2026, and to
-   * 2018 for America/Sao_Paulo, which abolished DST in 2019.
+   * 2018 for America/Sao_Paulo, which abolished DST in 2019. Must be a whole
+   * number from 100 to 9999; anything else throws a `RangeError`.
    */
   readonly year?: number;
 }
