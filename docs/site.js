@@ -14,7 +14,10 @@
 // in the page language.
 /* global V */
 (function () {
-  var ROOT = (document.currentScript && document.currentScript.src || '').replace(/site\.js(\?.*)?$/, '') || './';
+  var SELF = (document.currentScript && document.currentScript.src) || '';
+  var ROOT = SELF.replace(/site\.js(\?.*)?$/, '') || './';
+  // Files loaded from here carry the same ?v= as this script, so a cached old one never meets a new page.
+  var VERSION = (SELF.match(/\?.*$/) || [''])[0];
   var T = (function () {
     try { return JSON.parse(document.getElementById('eg-i18n').textContent); } catch (e) { return null; }
   })();
@@ -487,7 +490,7 @@
   }
   function getWorker() {
     if (worker) return worker;
-    worker = new Worker(ROOT + 'assets/try-worker.js', { type: 'module' });
+    worker = new Worker(ROOT + 'assets/try-worker.js' + VERSION, { type: 'module' });
     worker.onmessage = function (e) {
       var d = e.data || {};
       var p = pending[d.id];

@@ -10,7 +10,7 @@ import { transform } from 'esbuild';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { highlightDocs } from './highlight-docs.mjs';
-import { buildSite, PROJECTS, strings } from '../site/build.mjs';
+import { assetVersion, buildSite, PROJECTS, strings } from '../site/build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lib = await import(pathToFileURL(join(root, 'dist/index.js')).href);
@@ -221,6 +221,18 @@ for (const [file, lang] of [
 
 
 // ------------------------------------------------------------ site
+// The "try it" demo runs the published build in a worker (docs/assets/try-worker.js).
+// Written before the pages, because the asset version hashes it.
+const minified = await transform(readFileSync(join(root, 'dist/index.js'), 'utf8'), { minify: true, format: 'esm', target: 'es2020', legalComments: 'none' });
+write('docs/assets/edgegoat.js', `/* edgegoat ${pkg.version}, MIT license, ${REPO} */
+${minified.code}`);
+// The worker imports the library with the same ?v= as the pages.
+{
+  const file = join(root, 'docs/assets/try-worker.js');
+  const js = readFileSync(file, 'utf8').replace(/from '\.\/edgegoat\.js(\?v=[0-9a-f]+)?'/, `from './edgegoat.js?v=${assetVersion()}'`);
+  if (!js.includes('edgegoat.js?v=')) throw new Error('try-worker.js import changed: update scripts/build-docs.mjs');
+  writeFileSync(file, js);
+}
 // The site itself (pages in four languages, sitemap, robots, 404) is built by
 // site/build.mjs; docs/style.css and docs/site.js are written by hand.
 const PALETTE_TAGS = ['dst', 'year-boundary', 'surrogate', 'emoji', 'normalization', 'bidi', 'sign', 'nan', 'precision', 'traversal', 'windows', 'security', 'invalid', 'sparse'];
@@ -232,10 +244,6 @@ write('docs/.nojekyll', '');
 mkdirSync(join(root, 'docs/assets'), { recursive: true });
 copyFileSync(join(root, 'assets/mascot.svg'), join(root, 'docs/assets/mascot.svg'));
 copyFileSync(join(root, 'assets/favicon.svg'), join(root, 'docs/favicon.svg'));
-// The "try it" demo runs the published build in a worker (docs/assets/try-worker.js).
-const minified = await transform(readFileSync(join(root, 'dist/index.js'), 'utf8'), { minify: true, format: 'esm', target: 'es2020', legalComments: 'none' });
-write('docs/assets/edgegoat.js', `/* edgegoat ${pkg.version}, MIT license, ${REPO} */
-${minified.code}`);
 // Seasonal art (scripts/season-art.mjs writes it to assets/seasons).
 rmSync(join(root, 'docs/assets/seasons'), { recursive: true, force: true });
 cpSync(join(root, 'assets/seasons'), join(root, 'docs/assets/seasons'), { recursive: true });

@@ -41,7 +41,8 @@
   api.lang = (w.navigator && w.navigator.language) || '';
   d.documentElement.setAttribute('data-season', id);
   var s = d.createElement('script');
-  s.src = (d.currentScript && d.currentScript.src ? d.currentScript.src.replace(/seasons\.js(\?.*)?$/, '') : '') + 'season-fx.js';
+  var self = d.currentScript && d.currentScript.src ? d.currentScript.src : '';
+  s.src = self.replace(/seasons\.js(\?.*)?$/, '') + 'season-fx.js' + (self.match(/\?.*$/) || [''])[0];
   s.defer = true;
   d.head.appendChild(s);
 })(typeof window !== 'undefined' ? window : globalThis, typeof document !== 'undefined' ? document : null);

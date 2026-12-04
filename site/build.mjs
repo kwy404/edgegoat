@@ -5,7 +5,8 @@
 // and site/guides/<lang>.mjs, translated case reasons from
 // site/i18n/why/<lang>.json. Called by scripts/build-docs.mjs, which passes
 // the catalog it computed from the library.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { bigTop, burst, emptyWire, icon, netStrip, pedestal, seal, sprite } from './art.mjs';
@@ -108,7 +109,7 @@ function head({ lang, t, slug, title, description, jsonld, type, base, preloadAr
 <meta name="color-scheme" content="light dark">
 ${THEME_BOOT}
 ${slug === 'index.html' && lang === 'en' ? LANG_BOOT : ''}
-<script src="${base}seasons.js"></script>
+<script src="${base}seasons.js?v=${assetVersion()}"></script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
@@ -134,12 +135,12 @@ ${alternates.replace('hreflang="pt"', 'hreflang="pt-BR"')}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="${base}fonts/ultra-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${base}fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}fonts/fonts.css">
+<link rel="stylesheet" href="${base}fonts/fonts.css?v=${assetVersion()}">
 <link rel="stylesheet" href="${MONSOON_CSS}">
-<link rel="stylesheet" href="${base}style.css">
+<link rel="stylesheet" href="${base}style.css?v=${assetVersion()}">
 <script src="${MONSOON_JS}" defer></script>
 <script src="${VOODOO}" defer></script>
-<script src="${base}site.js" defer></script>
+<script src="${base}site.js?v=${assetVersion()}" defer></script>
 <script type="application/json" id="eg-i18n">${JSON.stringify(i18n).replaceAll('<', '\\u003c')}</script>
 <script type="application/ld+json">
 ${JSON.stringify(jsonld, null, 2)}
@@ -782,9 +783,9 @@ ${THEME_BOOT}
 <title>${esc(en('lost.title'))}</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/edgegoat/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/edgegoat/fonts/fonts.css">
+<link rel="stylesheet" href="/edgegoat/fonts/fonts.css?v=${assetVersion()}">
 <link rel="stylesheet" href="${MONSOON_CSS}">
-<link rel="stylesheet" href="/edgegoat/style.css">
+<link rel="stylesheet" href="/edgegoat/style.css?v=${assetVersion()}">
 </head>
 <body class="antialiased eg-body eg-lost-page">
 ${sprite()}
@@ -809,6 +810,21 @@ ${sprite()}
  * ctx: { cases, counts, total, version, GENERATORS, PALETTE_TAGS }.
  * Returns the list of files written (relative to the repo root).
  */
+// ------------------------------------------------------------ asset version
+// Pages ask for site.js, style.css and the rest with ?v=<hash of their
+// sources>, so a browser never mixes a cached old script with a new page.
+// site.js and seasons.js pass the same ?v= on to the files they load, and
+// scripts/build-docs.mjs stamps it on the worker's import.
+const ASSET_SOURCES = ['docs/site.js', 'docs/style.css', 'docs/seasons.js', 'docs/season-fx.js', 'docs/fonts/fonts.css', 'docs/assets/try-worker.js', 'docs/assets/edgegoat.js'];
+export function assetVersion() {
+  const h = createHash('sha256');
+  for (const rel of ASSET_SOURCES) {
+    const file = join(root, rel);
+    if (existsSync(file)) h.update(readFileSync(file, 'utf8').replace(/\?v=[0-9a-f]{10}/g, ''));
+  }
+  return h.digest('hex').slice(0, 10);
+}
+
 export async function buildSite(ctx) {
   const written = [];
   const write = (file, text) => {
@@ -852,7 +868,7 @@ export async function buildSite(ctx) {
     const p = join(root, file);
     let html = readFileSync(p, 'utf8');
     html = html
-      .replace(/(href|src)="(seasons\.js|site\.js|style\.css|favicon\.svg|fonts\/[^"]+)"/g, '$1="../$2"');
+      .replace(/(href|src)="(seasons\.js|site\.js|style\.css|favicon\.svg|fonts\/[^"?]+)([^"]*)"/g, '$1="../$2$3"');
     writeFileSync(p, html);
   }
   const enGuides = await guidesFor('en');

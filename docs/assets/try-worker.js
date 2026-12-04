@@ -9,7 +9,7 @@
 // Messages out: { id, ok: true, ... } or { id, ok: false, code, error }
 // Notes and errors are codes (oddNaN, parse, ...) so the page can show them
 // in its own language; error keeps the engine's message as detail.
-import * as edge from './edgegoat.js';
+import * as edge from './edgegoat.js?v=ee8e072e33';
 
 const BS = String.fromCharCode(92);
 
