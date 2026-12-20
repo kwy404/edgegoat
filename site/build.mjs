@@ -205,7 +205,7 @@ function topbar({ lang, t, slug, base, current, guides, ctx }) {
     <div class="eg-top-end">
       <button type="button" class="eg-searchbtn" data-open-palette aria-haspopup="dialog" aria-controls="palette">${icon('ui-search')}<span class="eg-searchbtn-label">${esc(t('search.button'))}</span><span class="eg-kbd" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
       ${langMenu(lang, t, slug, ctx.rootBase)}
-      <a href="${REPO}" class="eg-iconbtn eg-hide-sm" aria-label="${esc(t('common.github'))}">${icon('brand-github')}</a>
+      <a class="eg-iconbtn eg-hide-sm" href="https://github.com/sponsors/kwy404" rel="noopener" aria-label="Sponsor" title="Sponsor"><svg class="eg-ic" viewBox="0 0 24 24" style="fill:#ea4aaa;stroke:none" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 4 1.2 5.4 3.1 1.4-1.9 3.2-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></a><a href="${REPO}" class="eg-iconbtn eg-hide-sm" aria-label="${esc(t('common.github'))}">${icon('brand-github')}</a>
       <button type="button" class="eg-iconbtn eg-theme" v-theme-toggle aria-label="${esc(t('common.theme'))}" title="${esc(t('common.themeTitle'))}"><span class="eg-ti eg-ti-system">${icon('ui-system')}</span><span class="eg-ti eg-ti-light">${icon('ui-sun')}</span><span class="eg-ti eg-ti-dark">${icon('ui-moon')}</span></button>
       <details class="eg-burger"><summary class="eg-iconbtn" aria-label="${esc(t('common.menu'))}">${icon('ui-menu')}</summary><nav class="eg-burger-panel" aria-label="${esc(t('nav.mobile'))}">${links}<a href="${REPO}" class="eg-navlink">GitHub</a><a href="${NPM}" class="eg-navlink">npm</a></nav></details>
     </div>
